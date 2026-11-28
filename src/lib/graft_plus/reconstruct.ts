@@ -7,6 +7,7 @@ import { collectConfigurationGraph } from "./configuration.ts";
 import { collectContractGraph } from "./contracts.ts";
 import { attachEvidenceAnchors } from "./evidence.ts";
 import { collectFunctionGraph } from "./functions.ts";
+import { pythonSourceView, scanPythonRouteDecorators } from "./python-routes.ts";
 import { collectPackageTopology, inventoryNodes } from "./inventory.ts";
 import { collectLanguageGraph } from "./languages.ts";
 import { buildUnresolvedLedger, compactGraph, UNRESOLVED_LEDGER_FILE } from "./residuals.ts";
@@ -32,7 +33,7 @@ export const GRAFT_EMBEDDED_ENGINE = "browser-universal-shell" as const;
 export const GRAFT_EMBEDDED_SCHEMA_VERSION = "1.14" as const;
 export const GRAFT_CANONICAL_REFERENCE_SHA = "5150d0b141830dd85a7daee60078976d3ee24556" as const;
 export const GRAFT_CANONICAL_REFERENCE_SCHEMA_VERSION = "1.14" as const;
-export const GRAFT_SYNC_STATUS = "synchronized" as const;
+export const GRAFT_SYNC_STATUS = "pending-review" as const;
 
 const SEMANTIC_PROVENANCE = {
   semantic_authority: GRAFT_SEMANTIC_AUTHORITY,
@@ -50,7 +51,7 @@ const WEBSITE_SYNC_PROVENANCE = {
   embedded_schema_version: GRAFT_EMBEDDED_SCHEMA_VERSION,
   synchronization_mode: GRAFT_SYNC_MODE,
   synchronization_status: GRAFT_SYNC_STATUS,
-  parity_claimed: true,
+  parity_claimed: false,
 } as const;
 
 type Node = GraphNode;
@@ -417,48 +418,25 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
     const scopes = scopesByFile.get(file.path) ?? [];
     const scopeFor = (line: number) => scopes.find((item) => line >= item.start && line <= item.end)?.name ?? "module";
 
-    const routeRe = /@([A-Za-z_][A-Za-z0-9_]*)\.(get|post|put|patch|delete|head|options|websocket)\(\s*["']([^"']+)["'][^\n]*\)\s*\n\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)/gi;
-    for (const match of file.content.matchAll(routeRe)) {
-      const line = lineAt(file.content, match.index ?? 0);
-      const method = match[2].toUpperCase();
-      const pathValue = match[3];
-      const id = `route-declaration:${module}:${method}:${pathValue}@L${line}`;
-      declarations.push({
-        id,
-        method,
-        path: pathValue,
-        source: file.path,
-        module,
-        handler: match[4],
-        owner: match[1],
-        scope: scopeFor(line),
-        line,
-        endLine: line + match[0].split("\n").length - 1,
-        detector: "python_source",
-      });
-    }
-
-    const flaskRe = /@([A-Za-z_][A-Za-z0-9_]*)\.route\(\s*["']([^"']+)["']([^\n]*)\)\s*\n\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)/gi;
-    for (const match of file.content.matchAll(flaskRe)) {
-      const line = lineAt(file.content, match.index ?? 0);
-      const methodsMatch = match[3].match(/methods\s*=\s*\[([^\]]+)\]/);
-      const methods = methodsMatch
-        ? methodsMatch[1].split(",").map((value) => value.replace(/["'\s]/g, "")).filter(Boolean)
-        : ["GET"];
-      for (const rawMethod of methods) {
-        const method = rawMethod.toUpperCase();
-        const id = `route-declaration:${module}:${method}:${match[2]}@L${line}`;
+    const view = pythonSourceView(file.content);
+    for (const route of scanPythonRouteDecorators(file.content, view)) {
+      if (route.path === undefined) continue;
+      if (route.method !== "route" && route.path && !route.path.startsWith("/")) continue;
+      if (route.method === "route" && !route.path) continue;
+      const methods = route.method === "route" ? route.flaskMethods : [route.method.toUpperCase()];
+      for (const method of methods) {
+        const id = `route-declaration:${module}:${method}:${route.path}@L${route.line}`;
         declarations.push({
           id,
           method,
-          path: match[2],
+          path: route.path,
           source: file.path,
           module,
-          handler: match[4],
-          owner: match[1],
-          scope: scopeFor(line),
-          line,
-          endLine: line + match[0].split("\n").length - 1,
+          handler: route.handler,
+          owner: route.owner,
+          scope: scopeFor(route.line),
+          line: route.line,
+          endLine: route.endLine,
           detector: "python_source",
         });
       }
@@ -466,6 +444,7 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
 
     const djangoRe = /\b(?:path|re_path|url)\(\s*["']([^"']+)/g;
     for (const match of file.content.matchAll(djangoRe)) {
+      if (!view.code[match.index ?? 0]?.trim()) continue;
       const line = lineAt(file.content, match.index ?? 0);
       declarations.push({
         id: `route-declaration:${module}:ANY:${match[1]}@L${line}`,
@@ -482,6 +461,7 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
 
     const includeRe = /([A-Za-z_][A-Za-z0-9_]*)\.include_router\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\(\))?)([^\n]*)/g;
     for (const match of file.content.matchAll(includeRe)) {
+      if (!view.code[match.index ?? 0]?.trim()) continue;
       const line = lineAt(file.content, match.index ?? 0);
       const scope = scopeFor(line);
       const parent = resolveRouter(module, scope, match[1]);
@@ -577,7 +557,10 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
     nextTrail.add(routerKey);
 
     for (const declaration of routesByRouter.get(routerKey) ?? []) {
-      const fullPath = joinPath(current, declaration.path);
+      if (!declaration.path && current === "/") continue;
+      const fullPath = declaration.path.startsWith("/") || !declaration.path
+        ? current.replace(/\/$/, "") + declaration.path
+        : joinPath(current, declaration.path);
       const runtimeId = `runtime-route:${declaration.method}:${fullPath}`;
       const existing = runtimeNodes.get(runtimeId);
       if (existing) {
