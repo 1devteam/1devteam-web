@@ -1,8 +1,8 @@
 import type { FileInput, GraphEdge, GraphNode } from "./types.ts";
+import { pythonSourceView, scanPythonRouteDecorators } from "./python-routes.ts";
 
 const BINDING_HANDLER_KEYS = ["handler", "callback", "func", "function", "callable"] as const;
 const BINDING_IDENTITY_KEYS = ["name", "id", "key", "action", "event"] as const;
-const ROUTE_DECORATORS = new Set(["delete", "get", "head", "options", "patch", "post", "put", "route", "websocket"]);
 const CALL_KEYWORDS = new Set([
   "and",
   "assert",
@@ -78,19 +78,10 @@ function isTestPython(path: string) {
   return path.endsWith(".py") && /(?:^|\/)(?:tests?|test)(?:\/|$)/.test(path);
 }
 
-function decoratedRoute(lines: string[], index: number, indent: number) {
-  for (let i = index - 1; i >= 0; i--) {
-    const line = lines[i] ?? "";
-    if (!line.trim()) continue;
-    if (indentOf(line) !== indent || !line.trimStart().startsWith("@")) break;
-    const target = line.match(/@(?:[A-Za-z_][A-Za-z0-9_]*\.)*([A-Za-z_][A-Za-z0-9_]*)\s*\(/)?.[1]?.toLowerCase();
-    if (target && ROUTE_DECORATORS.has(target)) return true;
-  }
-  return false;
-}
-
 function parseDefinitions(file: FileInput): Def[] {
-  const lines = file.content.split("\n");
+  const view = pythonSourceView(file.content);
+  const routeHandlers = new Set(scanPythonRouteDecorators(file.content, view).map((route) => route.handlerLine));
+  const lines = view.code.split("\n");
   const module = moduleFor(file.path);
   const frames: Frame[] = [];
   const defs: Def[] = [];
@@ -146,7 +137,7 @@ function parseDefinitions(file: FileInput): Def[] {
       end_line: endLine,
       async: Boolean(defMatch[1]),
       detector: "python_source",
-      route_handler: decoratedRoute(lines, index, indent),
+      route_handler: routeHandlers.has(index + 1),
     };
     if (ownerClass) node.owner_class = ownerClass;
     if (parentFunction) node.enclosing_function = parentFunction.qualifiedName;
