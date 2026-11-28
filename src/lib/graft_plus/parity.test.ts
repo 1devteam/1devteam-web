@@ -46,7 +46,7 @@ function routeNode(
 
 describe("canonical 1.14 browser parity surface", () => {
   it("pins the manually promoted canonical revision and authority boundary", () => {
-    assert.equal(GRAFT_CANONICAL_REFERENCE_SHA, "5150d0b141830dd85a7daee60078976d3ee24556");
+    assert.equal(GRAFT_CANONICAL_REFERENCE_SHA, "bb4c7c805109ba43e623ef88680e307d5f6498fb");
     assert.equal(GRAFT_CANONICAL_REFERENCE_SCHEMA_VERSION, "1.14");
     assert.equal(GRAFT_EMBEDDED_SCHEMA_VERSION, "1.14");
     assert.equal(GRAFT_SYNC_MODE, "github-reviewed-manual-port");
