@@ -403,6 +403,56 @@ describe("canonical 1.14 browser parity surface", () => {
     assert.ok(!node(graph, "fn:api:fake"));
   });
 
+  it("composes imported router modules with multiline imports and constructors", () => {
+    const graph = graphOf([
+      { path: "pkg/__init__.py", content: "" },
+      { path: "pkg/items.py", content: [
+        "from fastapi import APIRouter",
+        "router = APIRouter(",
+        "    prefix='/items',",
+        ")",
+        "@router.get('')",
+        "def index():",
+        "    return []",
+      ].join("\n") },
+      { path: "pkg/factory.py", content: [
+        "from fastapi import APIRouter",
+        "def make():",
+        "    router = APIRouter(prefix='/factory')",
+        "    @router.get('/status')",
+        "    def status():",
+        "        return True",
+        "    return router",
+      ].join("\n") },
+      { path: "pkg/main.py", content: [
+        "from fastapi import FastAPI",
+        "from pkg import (",
+        "    items as item_module,",
+        "    factory,",
+        ")",
+        "from . import items as relative_items",
+        "import pkg.items as direct_items",
+        "from missing import items as unknown",
+        "def earlier():",
+        "    return None",
+        "app = FastAPI(",
+        "    title='example',",
+        ")",
+        "app.include_router(",
+        "    item_module.router,",
+        "    prefix='/v1',",
+        ")",
+        "app.include_router(relative_items.router, prefix='/relative')",
+        "app.include_router(direct_items.router, prefix='/direct')",
+        "app.include_router(factory.make(), prefix='/v2')",
+        "app.include_router(unknown.router, prefix='/unknown')",
+        "app.include_router(item_module.router, prefix=DYNAMIC_PREFIX)",
+      ].join("\n") },
+    ]);
+    const routes = graph.nodes.filter(n => n.type === "runtime_route").map(n => n.path).sort();
+    assert.deepEqual(routes, ["/direct/items", "/relative/items", "/v1/items", "/v2/factory/status"]);
+  });
+
   it("auto-discovers repository-owned overlay facts without interpreting them", () => {
     const graph = graphOf([
       { path: "app.py", content: "VALUE = 1\n" },

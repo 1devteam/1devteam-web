@@ -40,7 +40,7 @@ export function pythonSourceView(source: string): SourceView {
   return { code: code.join(""), strings };
 }
 
-function closeParen(code: string, open: number): number {
+export function closeParen(code: string, open: number): number {
   let depth = 0;
   for (let i = open; i < code.length; i++) {
     if (code[i] === "(") depth++;
@@ -126,4 +126,55 @@ export function scanPythonRouteDecorators(source: string, view = pythonSourceVie
     out.push({ owner: names.at(-1)!, method, path, flaskMethods, handler: handler.name, line: lineAt(offset), endLine: lineAt(handler.offset), handlerLine: lineAt(handler.offset) });
   }
   return out;
+}
+
+/** Read only a top-level literal prefix; dynamic expressions are not proof. */
+export function literalRouterPrefix(view: SourceView, open: number, close: number): string | undefined {
+  let depth = 0;
+  let start = open + 1;
+  for (let i = start; i <= close; i++) {
+    const c = view.code[i];
+    if (i === close || (c === "," && depth === 0)) {
+      const arg = view.code.slice(start, i);
+      const prefix = /^\s*prefix\s*=\s*$/.exec(arg);
+      if (prefix) {
+        const spans = view.strings.filter(span => span.start >= start && span.end <= i);
+        if (spans.length !== 1 || spans[0].start < start + arg.indexOf("=") + 1) return undefined;
+        return spans[0].value;
+      }
+      if (/^\s*prefix\s*=/.test(arg)) return undefined;
+      start = i + 1;
+    } else if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") depth--;
+  }
+  return "";
+}
+
+/** Module-level import bindings, including parenthesized from-import lists. */
+export function scanRouterImports(code: string, module: string, path: string) {
+  const symbols = new Map<string, { module: string; name: string }>();
+  const modules = new Map<string, string>();
+  for (const match of code.matchAll(/^from[ \t]+([\w.]+)[ \t]+import[ \t]*(\([^)]*\)|[^\r\n]+)/gm)) {
+    let target = match[1];
+    if (target.startsWith(".")) {
+      const dots = target.match(/^\.+/)![0].length;
+      const parts = module.split(".");
+      if (!path.endsWith("/__init__.py") && path !== "__init__.py") parts.pop();
+      if (dots > parts.length) continue;
+      parts.splice(parts.length - dots + 1);
+      target = [...parts, target.slice(dots)].filter(Boolean).join(".");
+    }
+    if (!target) continue;
+    for (const item of match[2].replace(/^\(|\)$/g, "").split(",")) {
+      const parsed = /^\s*([A-Za-z_]\w*)(?:\s+as\s+([A-Za-z_]\w*))?\s*$/.exec(item);
+      if (parsed) symbols.set(parsed[2] ?? parsed[1], { module: target, name: parsed[1] });
+    }
+  }
+  for (const match of code.matchAll(/^import[ \t]+([^\r\n]+)/gm)) {
+    for (const item of match[1].split(",")) {
+      const parsed = /^\s*([A-Za-z_][\w.]*)(?:\s+as\s+([A-Za-z_]\w*))?\s*$/.exec(item);
+      if (parsed) modules.set(parsed[2] ?? parsed[1], parsed[1]);
+    }
+  }
+  return { symbols, modules };
 }
