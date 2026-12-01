@@ -7,6 +7,7 @@ import { collectConfigurationGraph } from "./configuration.ts";
 import { collectContractGraph } from "./contracts.ts";
 import { attachEvidenceAnchors } from "./evidence.ts";
 import { collectFunctionGraph } from "./functions.ts";
+import { closeParen, literalRouterPrefix, pythonSourceView, scanPythonRouteDecorators, scanRouterImports } from "./python-routes.ts";
 import { collectPackageTopology, inventoryNodes } from "./inventory.ts";
 import { collectLanguageGraph } from "./languages.ts";
 import { buildUnresolvedLedger, compactGraph, UNRESOLVED_LEDGER_FILE } from "./residuals.ts";
@@ -30,9 +31,9 @@ export const GRAFT_EXECUTION_AUTHORITY = "1devteam/1devteam-web" as const;
 export const GRAFT_SYNC_MODE = "github-reviewed-manual-port" as const;
 export const GRAFT_EMBEDDED_ENGINE = "browser-universal-shell" as const;
 export const GRAFT_EMBEDDED_SCHEMA_VERSION = "1.14" as const;
-export const GRAFT_CANONICAL_REFERENCE_SHA = "5150d0b141830dd85a7daee60078976d3ee24556" as const;
+export const GRAFT_CANONICAL_REFERENCE_SHA = "bb4c7c805109ba43e623ef88680e307d5f6498fb" as const;
 export const GRAFT_CANONICAL_REFERENCE_SCHEMA_VERSION = "1.14" as const;
-export const GRAFT_SYNC_STATUS = "synchronized" as const;
+export const GRAFT_SYNC_STATUS = "pending-review" as const;
 
 const SEMANTIC_PROVENANCE = {
   semantic_authority: GRAFT_SEMANTIC_AUTHORITY,
@@ -50,7 +51,7 @@ const WEBSITE_SYNC_PROVENANCE = {
   embedded_schema_version: GRAFT_EMBEDDED_SCHEMA_VERSION,
   synchronization_mode: GRAFT_SYNC_MODE,
   synchronization_status: GRAFT_SYNC_STATUS,
-  parity_claimed: true,
+  parity_claimed: false,
 } as const;
 
 type Node = GraphNode;
@@ -325,7 +326,8 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
   const production = files.filter((file) => productionPy(file.path));
   const routers = new Map<string, RouterInfo>();
   const functionResults = new Map<string, string>();
-  const imports = new Map<string, Map<string, { module: string; name: string }>>();
+  const imports = new Map<string, ReturnType<typeof scanRouterImports>>();
+  const productionModules = new Set(production.map(file => moduleFor(file.path)));
   const declarations: Declaration[] = [];
   const includes: Array<{ parent: string; child: string; prefix: string; source: string; line: number }> = [];
 
@@ -336,46 +338,45 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
   };
 
   const scopesByFile = new Map<string, Array<{ name: string; start: number; end: number }>>();
+  const views = new Map(production.map(file => [file.path, pythonSourceView(file.content)]));
   for (const file of production) {
-    const lines = file.content.split("\n");
+    const view = views.get(file.path)!;
+    const lines = view.code.split("\n");
     const scopes: Array<{ name: string; start: number; end: number }> = [];
-    for (let index = 0; index < lines.length; index += 1) {
-      const match = lines[index]?.match(/^(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
-      if (!match) continue;
-      let endLine = lines.length;
-      for (let probe = index + 1; probe < lines.length; probe += 1) {
-        if (/^(?:async\s+)?def\s+|^class\s+/.test(lines[probe] ?? "")) {
-          endLine = probe;
+    for (const match of view.code.matchAll(/^(?:async[ \t]+)?def[ \t]+([A-Za-z_]\w*)[ \t]*\(/gm)) {
+      const start = lineAt(view.code, match.index!);
+      const close = closeParen(view.code, match.index! + match[0].length - 1);
+      if (close < 0) continue;
+      const headerEnd = lineAt(view.code, close);
+      let end = lines.length;
+      for (let probe = headerEnd; probe < lines.length; probe++) {
+        if (/^\S/.test(lines[probe] ?? "")) {
+          end = probe;
           break;
         }
       }
-      scopes.push({ name: match[1], start: index + 1, end: endLine });
+      scopes.push({ name: match[1], start, end });
     }
     scopesByFile.set(file.path, scopes);
 
     const module = moduleFor(file.path);
-    const imported = new Map<string, { module: string; name: string }>();
-    const importRe = /^\s*from\s+([A-Za-z0-9_.]+)\s+import\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+as\s+([A-Za-z_][A-Za-z0-9_]*))?/gm;
-    for (const match of file.content.matchAll(importRe)) {
-      imported.set(match[3] ?? match[2], { module: match[1], name: match[2] });
-    }
-    imports.set(module, imported);
+    imports.set(module, scanRouterImports(view.code, module, file.path));
 
-    const assignmentRe = /^([ \t]*)([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(APIRouter|FastAPI)\s*\(([^\n)]*)\)/gm;
-    for (const match of file.content.matchAll(assignmentRe)) {
-      const line = lineAt(file.content, match.index ?? 0);
-      const scope = scopes.find((item) => line >= item.start && line <= item.end)?.name ?? "module";
-      const prefix = match[4].match(/\bprefix\s*=\s*["']([^"']*)["']/)?.[1] ?? "";
+    const assignmentRe = /^([ \t]*)([A-Za-z_]\w*)[ \t]*=[ \t]*(?:[A-Za-z_]\w*\.)*(APIRouter|FastAPI)[ \t]*\(/gm;
+    for (const match of view.code.matchAll(assignmentRe)) {
+      const line = lineAt(view.code, match.index!);
+      const scope = scopes.find(item => line >= item.start && line <= item.end)?.name ?? "module";
+      if (match[1] && scope === "module") continue;
+      const open = match.index! + match[0].length - 1;
+      const close = closeParen(view.code, open);
+      if (close < 0) continue;
+      const prefix = literalRouterPrefix(view, open, close);
+      if (prefix === undefined) continue;
       const key = `${module}:${scope}:${match[2]}`;
       routers.set(key, {
-        key,
-        module,
-        scope,
-        name: match[2],
-        prefix,
+        key, module, scope, name: match[2], prefix,
         kind: match[3] === "FastAPI" ? "application" : "router",
-        source: file.path,
-        line,
+        source: file.path, line,
       });
     }
   }
@@ -384,7 +385,7 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
     const module = moduleFor(file.path);
     const scopes = scopesByFile.get(file.path) ?? [];
     for (const scope of scopes) {
-      const text = file.content.split("\n").slice(scope.start - 1, scope.end).join("\n");
+      const text = views.get(file.path)!.code.split("\n").slice(scope.start - 1, scope.end).join("\n");
       const returned = [...text.matchAll(/^\s*return\s+([A-Za-z_][A-Za-z0-9_]*)\s*$/gm)].map((match) => match[1]);
       const keys = returned
         .map((name) => `${module}:${scope.name}:${name}`)
@@ -394,22 +395,31 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
   }
 
   const resolveRouter = (module: string, scope: string, raw: string): string | undefined => {
-    const expression = raw.trim().replace(/,$/, "");
-    const call = expression.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\)$/)?.[1];
-    const name = call ?? expression.match(/^([A-Za-z_][A-Za-z0-9_]*)$/)?.[1];
-    if (name) {
-      const local = `${module}:${scope}:${name}`;
-      if (routers.has(local)) return local;
-      const top = `${module}:module:${name}`;
-      if (routers.has(top)) return top;
-      const imported = imports.get(module)?.get(name);
-      if (imported) {
-        const importedRouter = `${imported.module}:module:${imported.name}`;
-        if (routers.has(importedRouter)) return importedRouter;
-        return functionResults.get(`${imported.module}:${imported.name}`);
-      }
-      return functionResults.get(`${module}:${name}`);
+    const expression = raw.trim();
+    const parsed = /^([A-Za-z_][\w.]*)(\s*\(\s*\))?$/.exec(expression);
+    if (!parsed) return undefined;
+    const name = parsed[1];
+    const called = Boolean(parsed[2]);
+    const bindings = imports.get(module);
+    const directRouter = (targetModule: string, member: string) => {
+      const key = `${targetModule}:module:${member}`;
+      return !called && routers.has(key) ? key : called ? functionResults.get(`${targetModule}:${member}`) : undefined;
+    };
+    if (name.includes(".")) {
+      const split = name.lastIndexOf(".");
+      const alias = name.slice(0, split);
+      const member = name.slice(split + 1);
+      const imported = bindings?.symbols.get(alias);
+      const target = bindings?.modules.get(alias) ?? (imported ? `${imported.module}.${imported.name}` : undefined);
+      return target && productionModules.has(target) ? directRouter(target, member) : undefined;
     }
+    const local = `${module}:${scope}:${name}`;
+    const top = `${module}:module:${name}`;
+    if (!called && routers.has(local)) return local;
+    if (!called && routers.has(top)) return top;
+    const imported = bindings?.symbols.get(name);
+    if (imported) return directRouter(imported.module, imported.name);
+    return called ? functionResults.get(`${module}:${name}`) : undefined;
   };
 
   for (const file of production) {
@@ -417,48 +427,25 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
     const scopes = scopesByFile.get(file.path) ?? [];
     const scopeFor = (line: number) => scopes.find((item) => line >= item.start && line <= item.end)?.name ?? "module";
 
-    const routeRe = /@([A-Za-z_][A-Za-z0-9_]*)\.(get|post|put|patch|delete|head|options|websocket)\(\s*["']([^"']+)["'][^\n]*\)\s*\n\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)/gi;
-    for (const match of file.content.matchAll(routeRe)) {
-      const line = lineAt(file.content, match.index ?? 0);
-      const method = match[2].toUpperCase();
-      const pathValue = match[3];
-      const id = `route-declaration:${module}:${method}:${pathValue}@L${line}`;
-      declarations.push({
-        id,
-        method,
-        path: pathValue,
-        source: file.path,
-        module,
-        handler: match[4],
-        owner: match[1],
-        scope: scopeFor(line),
-        line,
-        endLine: line + match[0].split("\n").length - 1,
-        detector: "python_source",
-      });
-    }
-
-    const flaskRe = /@([A-Za-z_][A-Za-z0-9_]*)\.route\(\s*["']([^"']+)["']([^\n]*)\)\s*\n\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)/gi;
-    for (const match of file.content.matchAll(flaskRe)) {
-      const line = lineAt(file.content, match.index ?? 0);
-      const methodsMatch = match[3].match(/methods\s*=\s*\[([^\]]+)\]/);
-      const methods = methodsMatch
-        ? methodsMatch[1].split(",").map((value) => value.replace(/["'\s]/g, "")).filter(Boolean)
-        : ["GET"];
-      for (const rawMethod of methods) {
-        const method = rawMethod.toUpperCase();
-        const id = `route-declaration:${module}:${method}:${match[2]}@L${line}`;
+    const view = views.get(file.path)!;
+    for (const route of scanPythonRouteDecorators(file.content, view)) {
+      if (route.path === undefined) continue;
+      if (route.method !== "route" && route.path && !route.path.startsWith("/")) continue;
+      if (route.method === "route" && !route.path) continue;
+      const methods = route.method === "route" ? route.flaskMethods : [route.method.toUpperCase()];
+      for (const method of methods) {
+        const id = `route-declaration:${module}:${method}:${route.path}@L${route.line}`;
         declarations.push({
           id,
           method,
-          path: match[2],
+          path: route.path,
           source: file.path,
           module,
-          handler: match[4],
-          owner: match[1],
-          scope: scopeFor(line),
-          line,
-          endLine: line + match[0].split("\n").length - 1,
+          handler: route.handler,
+          owner: route.owner,
+          scope: scopeFor(route.line),
+          line: route.line,
+          endLine: route.endLine,
           detector: "python_source",
         });
       }
@@ -466,6 +453,7 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
 
     const djangoRe = /\b(?:path|re_path|url)\(\s*["']([^"']+)/g;
     for (const match of file.content.matchAll(djangoRe)) {
+      if (!view.code[match.index ?? 0]?.trim()) continue;
       const line = lineAt(file.content, match.index ?? 0);
       declarations.push({
         id: `route-declaration:${module}:ANY:${match[1]}@L${line}`,
@@ -480,21 +468,24 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
       });
     }
 
-    const includeRe = /([A-Za-z_][A-Za-z0-9_]*)\.include_router\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\(\))?)([^\n]*)/g;
-    for (const match of file.content.matchAll(includeRe)) {
-      const line = lineAt(file.content, match.index ?? 0);
+    const includeRe = /\b([A-Za-z_][\w.]*)\.include_router[ \t]*\(/g;
+    for (const match of view.code.matchAll(includeRe)) {
+      const line = lineAt(view.code, match.index!);
       const scope = scopeFor(line);
+      const open = match.index! + match[0].length - 1;
+      const close = closeParen(view.code, open);
+      if (close < 0) continue;
+      const args = view.code.slice(open + 1, close);
+      const childExpr = /^\s*([A-Za-z_][\w.]*(?:\s*\(\s*\))?)\s*(?:,|$)/.exec(args)?.[1];
+      if (!childExpr) continue;
+      const prefix = literalRouterPrefix(view, open, close);
+      if (prefix === undefined) continue;
       const parent = resolveRouter(module, scope, match[1]);
-      const child = resolveRouter(module, scope, match[2]);
+      const child = resolveRouter(module, scope, childExpr);
       if (!parent || !child) continue;
-      includes.push({
-        parent,
-        child,
-        prefix: match[3].match(/\bprefix\s*=\s*["']([^"']*)["']/)?.[1] ?? "",
-        source: file.path,
-        line,
-      });
+      includes.push({ parent, child, prefix, source: file.path, line });
     }
+
   }
 
   const jsRoute = /\b(?:app|router|api)\.(get|post|put|patch|delete|all)\(\s*['"]([^'"]+)/gi;
@@ -577,7 +568,10 @@ function semantic(files: FileInput[]): { nodes: Node[]; edges: Edge[] } {
     nextTrail.add(routerKey);
 
     for (const declaration of routesByRouter.get(routerKey) ?? []) {
-      const fullPath = joinPath(current, declaration.path);
+      if (!declaration.path && current === "/") continue;
+      const fullPath = declaration.path.startsWith("/") || !declaration.path
+        ? current.replace(/\/$/, "") + declaration.path
+        : joinPath(current, declaration.path);
       const runtimeId = `runtime-route:${declaration.method}:${fullPath}`;
       const existing = runtimeNodes.get(runtimeId);
       if (existing) {

@@ -46,11 +46,11 @@ function routeNode(
 
 describe("canonical 1.14 browser parity surface", () => {
   it("pins the manually promoted canonical revision and authority boundary", () => {
-    assert.equal(GRAFT_CANONICAL_REFERENCE_SHA, "5150d0b141830dd85a7daee60078976d3ee24556");
+    assert.equal(GRAFT_CANONICAL_REFERENCE_SHA, "bb4c7c805109ba43e623ef88680e307d5f6498fb");
     assert.equal(GRAFT_CANONICAL_REFERENCE_SCHEMA_VERSION, "1.14");
     assert.equal(GRAFT_EMBEDDED_SCHEMA_VERSION, "1.14");
     assert.equal(GRAFT_SYNC_MODE, "github-reviewed-manual-port");
-    assert.equal(GRAFT_SYNC_STATUS, "synchronized");
+    assert.equal(GRAFT_SYNC_STATUS, "pending-review");
 
     const pack = packOf([{ path: "main.py", content: "VALUE = 1\n" }]);
     const graph = pack["dependency-graph.v1.json"] as {
@@ -88,8 +88,8 @@ describe("canonical 1.14 browser parity surface", () => {
     assert.equal(receipt.website_sync.canonical_reference_sha, GRAFT_CANONICAL_REFERENCE_SHA);
     assert.equal(receipt.website_sync.canonical_reference_schema_version, "1.14");
     assert.equal(receipt.website_sync.synchronization_mode, "github-reviewed-manual-port");
-    assert.equal(receipt.website_sync.synchronization_status, "synchronized");
-    assert.equal(receipt.website_sync.parity_claimed, true);
+    assert.equal(receipt.website_sync.synchronization_status, "pending-review");
+    assert.equal(receipt.website_sync.parity_claimed, false);
   });
 
   it("projects Chromium-style hierarchy, build topology, provenance, and governance", () => {
@@ -360,6 +360,97 @@ describe("canonical 1.14 browser parity surface", () => {
           edge.type === "composes_to",
       ),
     );
+  });
+
+  it("preserves empty and multiline route identities and ignores documentation examples", () => {
+    const graph = graphOf([{
+      path: "api.py",
+      content: [
+        "from fastapi import APIRouter, FastAPI",
+        "app = FastAPI()",
+        "router = APIRouter(prefix='/items')",
+        "@router.get('')",
+        "def index():",
+        "    return None",
+        "@router.get(",
+        "    '/', # a literal suffix",
+        "    response_model=list[str],",
+        ")",
+        "@wrapped(",
+        "    note='parenthesis ) inside a string',",
+        ")",
+        "async def slash():",
+        "    return []",
+        "app.include_router(router, prefix='/v1')",
+        'example = """',
+        "@router.get('/fake')",
+        "def fake():",
+        "    pass",
+        '"""',
+        "",
+      ].join("\n"),
+    }]);
+    const declarations = graph.nodes.filter((node) => node.type === "http_route");
+    assert.deepEqual(declarations.map((node) => node.path).sort(), ["", "/"]);
+    assert.ok(node(graph, "runtime-route:GET:/v1/items"));
+    assert.ok(node(graph, "runtime-route:GET:/v1/items/"));
+    for (const [path, handler] of [["", "index"], ["/", "slash"]]) {
+      const declaration = declarations.find((node) => node.path === path);
+      assert.ok(declaration);
+      assert.ok(graph.edges.some((edge) => edge.from === declaration.id
+        && edge.to === "fn:api:" + handler && edge.type === "handled_by"));
+    }
+    assert.ok(!node(graph, "fn:api:fake"));
+  });
+
+  it("composes imported router modules with multiline imports and constructors", () => {
+    const graph = graphOf([
+      { path: "pkg/__init__.py", content: "" },
+      { path: "pkg/items.py", content: [
+        "from fastapi import APIRouter",
+        "router = APIRouter(",
+        "    prefix='/items',",
+        ")",
+        "@router.get('')",
+        "def index():",
+        "    return []",
+      ].join("\n") },
+      { path: "pkg/factory.py", content: [
+        "from fastapi import APIRouter",
+        "def make():",
+        "    router = APIRouter(prefix='/factory')",
+        "    @router.get('/status')",
+        "    def status():",
+        "        return True",
+        "    return router",
+      ].join("\n") },
+      { path: "pkg/main.py", content: [
+        "from fastapi import FastAPI",
+        "from pkg import (",
+        "    items as item_module,",
+        "    factory,",
+        ")",
+        "from . import items as relative_items",
+        "import pkg.items as direct_items",
+        "from missing import items as unknown",
+        "def earlier():",
+        "    return None",
+        "app = FastAPI(",
+        "    title='example',",
+        ")",
+        "app.include_router(",
+        "    item_module.router,",
+        "    prefix='/v1',",
+        ")",
+        "app.include_router(relative_items.router, prefix='/relative')",
+        "app.include_router(direct_items.router, prefix='/direct')",
+        "app.include_router(factory.make(), prefix='/v2')",
+        "app.include_router(unknown.router, prefix='/unknown')",
+        "app.include_router(item_module.router, prefix=DYNAMIC_PREFIX)",
+      ].join("\n") },
+    ]);
+    const routes = graph.nodes.filter(n => n.type === "runtime_route").map(n => n.path).sort();
+    assert.deepEqual(routes, ["/direct/items", "/relative/items", "/v1/items", "/v2/factory/status"]);
   });
 
   it("auto-discovers repository-owned overlay facts without interpreting them", () => {

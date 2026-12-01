@@ -103,8 +103,8 @@ describe("graft_plus reconstruct", () => {
     assert.equal(receipt.website_sync.canonical_reference_sha, GRAFT_CANONICAL_REFERENCE_SHA);
     assert.equal(receipt.website_sync.canonical_reference_schema_version, "1.14");
     assert.equal(receipt.website_sync.synchronization_mode, "github-reviewed-manual-port");
-    assert.equal(receipt.website_sync.synchronization_status, "synchronized");
-    assert.equal(receipt.website_sync.parity_claimed, true);
+    assert.equal(receipt.website_sync.synchronization_status, "pending-review");
+    assert.equal(receipt.website_sync.parity_claimed, false);
   });
 
   it("names Flask/Express routes and SQLAlchemy tables, and does not leak stdlib", () => {
