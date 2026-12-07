@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://1devteam.com/</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://1devteam.com/work</loc>
@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://1devteam.com/research</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://1devteam.com/services</loc>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://1devteam.com/method</loc>
-    <lastmod>2026-08-30</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://1devteam.com/insights</loc>
@@ -107,5 +107,25 @@
   <url>
     <loc>https://1devteam.com/trust</loc>
     <lastmod>2026-08-29</lastmod>
+  </url>
+  <url>
+    <loc>https://1devteam.com/library</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://1devteam.com/library/tgse/v1</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://1devteam.com/library/tgse-plus/v1</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://1devteam.com/library/operational-checklists/v1</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://1devteam.com/library/pride/v1</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>

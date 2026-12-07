@@ -51,6 +51,7 @@ export const footerLinks = {
     { label: 'Products', href: '/products' },
     { label: 'Ajenda AI', href: '/products/ajenda' },
     { label: 'Method', href: '/method' },
+    { label: 'Engineering library', href: '/library' },
   ],
   legal: [
     { label: 'Privacy', href: '/privacy' },

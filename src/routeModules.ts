@@ -15,6 +15,7 @@ export function preloadRoute(pathname: string): Promise<unknown> {
   if (path === "/products") return import("@/pages/ProductsPage")
   if (path === "/products/ajenda") return import("@/pages/AjendaPage")
   if (path === "/method") return import("@/pages/MethodPage")
+  if (path === "/library" || path.startsWith("/library/")) return import("@/pages/LibraryPage")
   if (path === "/insights") return import("@/pages/InsightsPage")
   if (path.startsWith("/insights/")) return import("@/pages/InsightArticlePage")
   if (path === "/about") return import("@/pages/AboutPage")

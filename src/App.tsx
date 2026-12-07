@@ -10,6 +10,7 @@ const ContactPage = lazy(() => import('@/pages/ContactPage').then((module) => ({
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
 const InsightArticlePage = lazy(() => import('@/pages/InsightArticlePage').then((module) => ({ default: module.InsightArticlePage })))
 const InsightsPage = lazy(() => import('@/pages/InsightsPage').then((module) => ({ default: module.InsightsPage })))
+const LibraryPage = lazy(() => import('@/pages/LibraryPage').then((module) => ({ default: module.LibraryPage })))
 const MethodPage = lazy(() => import('@/pages/MethodPage').then((module) => ({ default: module.MethodPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })))
@@ -49,6 +50,9 @@ export function AppRoutes() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/ajenda" element={<AjendaPage />} />
           <Route path="method" element={<MethodPage />} />
+          <Route path="library" element={<LibraryPage />} />
+          <Route path="library/:slug" element={<LibraryPage />} />
+          <Route path="library/:slug/:version" element={<LibraryPage />} />
           <Route path="insights" element={<InsightsPage />} />
           <Route path="insights/:slug" element={<InsightArticlePage />} />
           <Route path="about" element={<AboutPage />} />

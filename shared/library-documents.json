@@ -1,0 +1,163 @@
+[
+  {
+    "slug": "tgse",
+    "edition": "v1",
+    "editionDate": "2026-12-06",
+    "sourceVersion": "TGSE v0.1",
+    "title": "Trace-Grounded Structural Engineering (TGSE)",
+    "status": "Working methodology · partial demonstration",
+    "summary": "Map actual systems, establish ownership and contracts, challenge candidate structures and qualify coherent sections before implementation.",
+    "sections": [
+      {
+        "heading": "Purpose and principles",
+        "paragraphs": [
+          "TGSE begins with the existing system and the problem it must solve, not a preferred replacement architecture. Its unit of progress is a coherent, qualified structural section and its interfaces, rather than a patch or a passing test count.",
+          "Map before redesign; trace before declaring causation; preserve useful components before replacing them. Establish one legitimate owner for each decision or invariant while allowing distinct cooperating mechanisms. Keep mapping and observation separate from operational authority.",
+          "The working hypothesis is that making ownership, relationships and failure paths explicit before implementation can improve change coherence. This is not a demonstrated comparative result."
+        ]
+      },
+      {
+        "heading": "Trace-grounded working procedure",
+        "paragraphs": [
+          "Establish a charter and reproducible baseline. Inventory source, configuration, dependencies, services and capability anchors. Map relationships and trace forward from inputs and backward from state writers and consumers, including dynamic and conditional paths. Distinguish intended architecture, source-observed architecture and executed runtime. Identify the first divergent contract and classify evidence and uncertainty.",
+          "Decompose in dependency order. Define shared entity and interface semantics, protected invariants, exclusions and acceptance criteria. Perform three pre-build reviews: facts and authority; dependencies and contracts; desired behavior and failure conditions.",
+          "Compare distinct executable candidate structures against the same independently specified scenarios. Include positive controls and failure cases. Challenge the surviving candidate with counterexamples, preserve original receipts, and strengthen evidence through relevant real dependencies. A scoped pass qualifies only the tested boundary.",
+          "Record exact versions, producer and consumer contracts, evidence, assumptions, residuals and the next action before advancing. Preserve qualified invariants and requalify dependent work when contracts change."
+        ]
+      },
+      {
+        "heading": "Demonstrated scope and assumed continuation",
+        "paragraphs": [
+          "The v0.1 method records mapping, tracing, baseline investigation and scoped comparative simulation work in an internal development project. This public edition does not reproduce private logs or assert complete qualification.",
+          "Cross-section integration, translation to implementation contracts, dependency-ordered builds, integrated runtime proof, deployment qualification and operational evolution are proposed continuation stages. They must be revised against actual outcomes. This is not a proven universal process or a claim to invent graph analysis or simulation-based engineering."
+        ]
+      },
+      {
+        "heading": "Evaluation questions",
+        "paragraphs": [
+          "Track contract conflicts, missed consumers, corrective rework, compatibility of adjacent slices, counterexamples, diagnostic accuracy and actual runtime behavior. Use comparable baselines and preserve null, negative and contradictory findings."
+        ]
+      }
+    ],
+    "artifactId": "1DT-ENG-2026-0001"
+  },
+  {
+    "slug": "tgse-plus",
+    "edition": "v1",
+    "editionDate": "2026-12-06",
+    "sourceVersion": "TGSE+ v0.1",
+    "title": "TGSE+ — Continuous Simulation-to-Build Engineering",
+    "status": "Proposed extension · qualification in progress",
+    "summary": "A cumulative simulation-to-build-to-runtime reconciliation loop extending TGSE while preserving qualified invariants and existing architectural ownership.",
+    "sections": [
+      {
+        "heading": "Relationship to TGSE",
+        "paragraphs": [
+          "TGSE+ extends trace-grounded structural discovery and qualification into a repeatable engineering cycle. It is not a replacement methodology, a second production runtime or an independent operational authority. The complete cycle has not been independently demonstrated through a fully qualified production system."
+        ]
+      },
+      {
+        "heading": "Four distinct states",
+        "paragraphs": [
+          "B — immutable reference baseline, including known limitations. R — actual implementation and real dependency configuration. Q — qualified executable simulation, limited to evidenced invariants. C — isolated candidate advancement. Never promote a candidate merely because it scores well in a model.",
+          "Discrepancies between model and reality may indicate model errors, implementation errors, ambiguous requirements, environment mismatches or evidence defects. Identify the responsible boundary before reconciling."
+        ]
+      },
+      {
+        "heading": "Repeatable advancement cycle",
+        "paragraphs": [
+          "Select a dependency-ready structural slice. Perform three pre-build reviews covering facts and authority, dependencies and contracts, and desired and failed behavior. Compare distinct candidates on the same scenarios, challenge the survivor and strengthen evidence through real mechanisms where needed.",
+          "Translate qualified invariants into a build package: rightful source owner, producer and consumer contracts, migration needs, failure behavior, tests and expected observations. Implement the coherent slice without mechanically copying synthetic stubs into production.",
+          "Independently verify actual runtime behavior, including durable outcomes, failures and recovery. Reconcile model, implementation and evidence. Freeze a new bounded qualified simulation and implementation revision only after their respective gates pass. Carry inherited invariants and residuals into the next slice."
+        ]
+      },
+      {
+        "heading": "Evidence and stopping conditions",
+        "paragraphs": [
+          "Separate design qualification, mechanism proof, application integration and release authorization. Source inspection, synthetic execution, mocks, isolated real dependencies and observed runtime are distinct evidence classes. A health check does not prove an end-to-end capability.",
+          "Use stable receipts, exact revisions, scenario identities, test results and explicit limitations. Avoid overfitting the model, perpetual simulation and premature implementation. Preserve negative findings and challenge the method itself."
+        ]
+      }
+    ],
+    "artifactId": "1DT-ENG-2026-0002"
+  },
+  {
+    "slug": "operational-checklists",
+    "edition": "v1",
+    "editionDate": "2026-12-06",
+    "sourceVersion": "ES-001 v1.0",
+    "title": "Live Operational Checklists",
+    "status": "Formalized engineering standard · benefits under evaluation",
+    "summary": "A proposed external procedural memory that preserves engineering standards, detailed work, decisions, dependencies and exact continuation points across contributors.",
+    "sections": [
+      {
+        "heading": "Four permanent functions",
+        "paragraphs": [
+          "1DevTeam adopted ES-001 v1.0 on December 6, 2026 as its organizational standard for creating and maintaining operational checklists. Adoption establishes an operating requirement, not empirical proof that the practice improves engineering outcomes.",
+          "A checklist must remind contributors of applicable engineering standards; define current and upcoming work as precisely as available evidence permits; act as a continuously maintained live handoff; and be updated after every work pass, including incomplete, failed and blocked passes.",
+          "Standing obligations are recurring reminders. Progressive work items have stable identities, dependencies, acceptance criteria and evidence-based completion. The checklist does not replace governing standards or source inspection."
+        ]
+      },
+      {
+        "heading": "What the checklist preserves",
+        "paragraphs": [
+          "Keep objectives, constraints, governing documents and reading status, architectural ownership and invariants, current versions and environments, decision rationale and rejected alternatives, source and test evidence, unresolved obligations, and exact next actions.",
+          "Preserve distinct evidence levels; do not treat historical assertions as verified behavior or retrieved documents as completed reading. A future contributor should know what to do, why, what must remain unchanged and how to verify success."
+        ]
+      },
+      {
+        "heading": "Updates and branching work",
+        "paragraphs": [
+          "After each pass, check off only work meeting its acceptance criteria. Record partial and blocked tasks, new obligations generated by previous work, changed dependencies, supporting evidence and the exact next action. Reopen items when new evidence invalidates earlier completion.",
+          "If unfinished work branches, preserve the parent objective, remaining substeps and resume point. Assign a distinct child identity and classify it as a necessary prerequisite, supporting investigation, corrective detour, parallel work, proposed alternative, unrelated discovery or direction change. Record why it matters and when to return.",
+          "A finished child does not automatically complete its parent. Reconcile findings, add generated work and resume the first eligible unfinished step unless a justified, authorized change of direction is recorded. Persist progress during long passes, not only at session end."
+        ]
+      },
+      {
+        "heading": "Limitations and research",
+        "paragraphs": [
+          "A checklist can become stale, overly large, mechanically completed or a carrier of incorrect conclusions. Use concise navigation, linked evidence, revision reconciliation and explicit uncertainty. Verify persisted updates and current source before resuming.",
+          "Proposed measures include retained requirements, duplicated investigation, abandoned work, architectural drift, continuation accuracy and documentation cost. No comparative improvement has been established by formal adoption."
+        ]
+      }
+    ],
+    "artifactId": "1DT-ENG-2026-0003"
+  },
+  {
+    "slug": "pride",
+    "edition": "v1",
+    "editionDate": "2026-12-06",
+    "sourceVersion": "PRIDE working formulation",
+    "title": "PRIDE Protocol",
+    "status": "Internal practice used in development",
+    "summary": "Engineering process discipline centered on taking the proper actions required to understand, implement and verify a change.",
+    "sections": [
+      {
+        "heading": "Quality unit",
+        "paragraphs": [
+          "PRIDE = Proper Actions ÷ Total Actions. The working target is 95% or greater proper actions, not a measured performance result or permission to skip mandatory obligations."
+        ]
+      },
+      {
+        "heading": "Seven-stage workflow",
+        "paragraphs": [
+          "Read completely. Understand fully. Plan properly. Execute systematically. Test thoroughly. Document clearly. Review honestly."
+        ]
+      },
+      {
+        "heading": "Proper actions and recovery",
+        "paragraphs": [
+          "Read relevant files and full error traces; find all affected instances; verify uncertainty instead of guessing; build coherent solutions at the rightful boundary; consider dependencies, failure paths, security, scale and edge cases; test and review actual outcomes.",
+          "When PRIDE drops, acknowledge the missed action, identify the proper action, redo the work correctly and incorporate the lesson. PRIDE governs conduct; Snapshot supplies context; graph tooling exposes structural relationships. None alone establishes correctness."
+        ]
+      },
+      {
+        "heading": "Evidence boundary",
+        "paragraphs": [
+          "PRIDE is an internal development practice. Its use does not establish a quantified causal improvement or prove that every engineering action conforms to the protocol."
+        ]
+      }
+    ],
+    "artifactId": "1DT-ENG-2026-0004"
+  }
+]
