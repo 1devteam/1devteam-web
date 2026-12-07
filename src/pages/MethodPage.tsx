@@ -170,8 +170,8 @@ export function MethodPage() {
             </article>
             <article className="border-t border-[var(--border)] py-7">
               <h3 className="text-2xl font-semibold">Live operational checklists</h3>
-              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Developing practice · working draft</p>
-              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Keep engineering standards present, define detailed current and upcoming work, maintain a live handoff, and update it after every pass. Preserve decisions, rejected alternatives, new obligations, unfinished work, branch relationships and return conditions. The hypothesis is that this external procedural memory helps reduce loss of project coherence across model transitions.</p>
+              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Formalized standard ES-001 v1.0 · benefits under evaluation</p>
+              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">ES-001 became an internal engineering standard on December 6, 2026. Keep engineering standards present, define detailed current and upcoming work, maintain a live handoff, and update it after every pass. Preserve decisions, rejected alternatives, new obligations, unfinished work, branch relationships and return conditions. The hypothesis is that this external procedural memory helps reduce loss of project coherence across model transitions.</p>
               <Link to="/library/operational-checklists" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read the checklist rules review edition</Link>
             </article>
           </div>

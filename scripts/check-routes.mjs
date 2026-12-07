@@ -92,6 +92,7 @@ if (!featuredBlock) {
 
 const library = JSON.parse(await readFile(path.join(root, 'shared', 'library-documents.json'), 'utf8'))
 const editionKeys = new Set()
+const artifactIds = new Map()
 const latestEditions = new Map()
 for (const entry of library) {
   const key = `${entry.slug}/${entry.edition}`
@@ -102,13 +103,17 @@ for (const entry of library) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.editionDate)) failures.push(`Invalid library edition date: ${key}`)
   if (editionKeys.has(key)) failures.push(`Duplicate library edition: ${key}`)
   editionKeys.add(key)
+  if (!/^1DT-ENG-\d{4}-\d{4}$/.test(entry.artifactId)) failures.push(`Invalid library artifact ID: ${key}`)
+  const registeredSlug = artifactIds.get(entry.artifactId)
+  if (registeredSlug && registeredSlug !== entry.slug) failures.push(`Artifact ID reused across documents: ${entry.artifactId}`)
+  artifactIds.set(entry.artifactId, entry.slug)
   const previous = latestEditions.get(entry.slug)
   if (previous && Number(previous.edition.slice(1)) >= Number(entry.edition.slice(1))) failures.push(`Library editions must be appended in ascending order: ${key}`)
   latestEditions.set(entry.slug, entry)
   const versionPath = `/library/${key}`
   const meta = manifest.find((route) => route.path === versionPath)
   if (!meta || !meta.sitemap || meta.canonical) failures.push(`Missing or invalid versioned library route: ${versionPath}`)
-  const expected = `# ${entry.title}\n\nPublic review edition: ${entry.edition} | Source methodology: ${entry.sourceVersion} | Edition date: ${entry.editionDate}\n\nStatus: ${entry.status}\n\n${entry.summary}\n\nThis is a public-facing review edition, not a verbatim copy of internal working records or a claim of full validation.\n\n${entry.sections.map((section) => `## ${section.heading}\n\n${section.paragraphs.join('\n\n')}`).join('\n\n')}\n`
+  const expected = `# ${entry.title}\n\nArtifact ID: ${entry.artifactId}\n\nPublic review edition: ${entry.edition} | Source methodology: ${entry.sourceVersion} | Edition date: ${entry.editionDate}\n\nStatus: ${entry.status}\n\n${entry.summary}\n\nThis is a public-facing review edition, not a verbatim copy of internal working records or a claim of full validation.\n\n${entry.sections.map((section) => `## ${section.heading}\n\n${section.paragraphs.join('\n\n')}`).join('\n\n')}\n`
   try {
     const actual = await readFile(path.join(root, 'public', 'documents', entry.slug, `${entry.edition}.md`), 'utf8')
     if (actual !== expected) failures.push(`Library download differs from reader edition: ${key}`)

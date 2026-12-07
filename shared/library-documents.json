@@ -38,7 +38,8 @@
           "Track contract conflicts, missed consumers, corrective rework, compatibility of adjacent slices, counterexamples, diagnostic accuracy and actual runtime behavior. Use comparable baselines and preserve null, negative and contradictory findings."
         ]
       }
-    ]
+    ],
+    "artifactId": "1DT-ENG-2026-0001"
   },
   {
     "slug": "tgse-plus",
@@ -77,20 +78,22 @@
           "Use stable receipts, exact revisions, scenario identities, test results and explicit limitations. Avoid overfitting the model, perpetual simulation and premature implementation. Preserve negative findings and challenge the method itself."
         ]
       }
-    ]
+    ],
+    "artifactId": "1DT-ENG-2026-0002"
   },
   {
     "slug": "operational-checklists",
     "edition": "v1",
     "editionDate": "2026-12-06",
-    "sourceVersion": "ES-001 draft v0.4",
+    "sourceVersion": "ES-001 v1.0",
     "title": "Live Operational Checklists",
-    "status": "Developing continuity practice · working draft",
+    "status": "Formalized engineering standard · benefits under evaluation",
     "summary": "A proposed external procedural memory that preserves engineering standards, detailed work, decisions, dependencies and exact continuation points across contributors.",
     "sections": [
       {
         "heading": "Four permanent functions",
         "paragraphs": [
+          "1DevTeam adopted ES-001 v1.0 on December 6, 2026 as its organizational standard for creating and maintaining operational checklists. Adoption establishes an operating requirement, not empirical proof that the practice improves engineering outcomes.",
           "A checklist must remind contributors of applicable engineering standards; define current and upcoming work as precisely as available evidence permits; act as a continuously maintained live handoff; and be updated after every work pass, including incomplete, failed and blocked passes.",
           "Standing obligations are recurring reminders. Progressive work items have stable identities, dependencies, acceptance criteria and evidence-based completion. The checklist does not replace governing standards or source inspection."
         ]
@@ -114,10 +117,11 @@
         "heading": "Limitations and research",
         "paragraphs": [
           "A checklist can become stale, overly large, mechanically completed or a carrier of incorrect conclusions. Use concise navigation, linked evidence, revision reconciliation and explicit uncertainty. Verify persisted updates and current source before resuming.",
-          "Proposed measures include retained requirements, duplicated investigation, abandoned work, architectural drift, continuation accuracy and documentation cost. No comparative improvement has been established by the working draft."
+          "Proposed measures include retained requirements, duplicated investigation, abandoned work, architectural drift, continuation accuracy and documentation cost. No comparative improvement has been established by formal adoption."
         ]
       }
-    ]
+    ],
+    "artifactId": "1DT-ENG-2026-0003"
   },
   {
     "slug": "pride",
@@ -153,6 +157,7 @@
           "PRIDE is an internal development practice. Its use does not establish a quantified causal improvement or prove that every engineering action conforms to the protocol."
         ]
       }
-    ]
+    ],
+    "artifactId": "1DT-ENG-2026-0004"
   }
 ]

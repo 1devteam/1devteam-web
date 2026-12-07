@@ -20,6 +20,7 @@ export function LibraryPage() {
         <Seo title={entry.title} description={entry.summary} path={path} type="article" />
         <PageHero eyebrow="Engineering library · Public review edition" title={entry.title} description={entry.summary}>
           <p className="text-sm font-semibold text-[var(--text)]">{entry.status}</p>
+          <p className="mt-2 text-sm text-[var(--text-muted)]">Artifact ID: {entry.artifactId}</p>
           <p className="mt-2 text-sm text-[var(--text-muted)]">Source: {entry.sourceVersion} · Public edition {entry.edition} · {entry.editionDate}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild variant="outline"><a href={`/documents/${entry.slug}/${entry.edition}.md`} download>Download Markdown</a></Button>
