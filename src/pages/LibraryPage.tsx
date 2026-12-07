@@ -62,7 +62,7 @@ export function LibraryPage() {
               <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">{entry.summary}</p>
               <p className="mt-3 text-sm text-[var(--text-muted)]">{entry.sourceVersion} · Public edition {entry.edition}</p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Button asChild><Link to={`/library/${entry.slug}`}>Read {entry.title}</Link></Button>
+                <Button asChild><Link to={`/library/${entry.slug}`} aria-label={`Read ${entry.title}`}>Read online</Link></Button>
                 <Button asChild variant="outline"><a href={`/documents/${entry.slug}/${entry.edition}.md`} download>Download Markdown</a></Button>
               </div>
             </article>
