@@ -1,0 +1,52 @@
+name: Production smoke — PR47
+on:
+  push:
+    branches: [diagnostic/pr47-production-smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Verify deployed routes, provenance and downloads
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { readFile } from 'node:fs/promises'
+          const origin = 'https://1devteam.com'
+          const docs = JSON.parse(await readFile('shared/library-documents.json', 'utf8'))
+          const routes = JSON.parse(await readFile('shared/route-manifest.json', 'utf8'))
+          const required = ['/', '/method', '/research', '/library', ...docs.flatMap(d => ['/library/' + d.slug, '/library/' + d.slug + '/' + d.edition])]
+          for (const path of required) {
+            const response = await fetch(origin + path, { signal: AbortSignal.timeout(20000) })
+            assert.equal(response.status, 200, path)
+            const body = await response.text()
+            const route = routes.find(r => r.path === path)
+            assert.ok(route, path + ' route manifest')
+            const canonical = origin + (route.canonical ?? route.path)
+            assert.ok(body.includes(canonical), path + ' canonical URL')
+            assert.ok(body.includes('id="main"'), path + ' prerendered content')
+            const doc = docs.find(d => path === '/library/' + d.slug || path === '/library/' + d.slug + '/' + d.edition)
+            if (doc) assert.ok(body.includes(doc.artifactId), path + ' artifact ID')
+            if (path === '/method') assert.ok(body.includes('ES-001 v1.0'), 'formalized ES-001')
+            if (path === '/library') assert.ok(body.includes('Trace-Grounded Structural Engineering'), 'library content')
+            console.log('PASS', path, response.status)
+          }
+          for (const doc of docs) {
+            const path = '/documents/' + doc.slug + '/' + doc.edition + '.md'
+            const response = await fetch(origin + path, { signal: AbortSignal.timeout(20000) })
+            assert.equal(response.status, 200, path)
+            const expected = await readFile('public' + path)
+            const observed = Buffer.from(await response.arrayBuffer())
+            assert.ok(expected.equals(observed), path + ' exact bytes')
+            console.log('PASS', path, observed.length, 'bytes identical to merged source')
+          }
+          const missing = await fetch(origin + '/library/nonexistent-smoke-edition', { signal: AbortSignal.timeout(20000) })
+          assert.equal(missing.status, 404)
+          console.log('PASS unknown library route HTTP 404')
+          NODE
