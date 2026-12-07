@@ -4,7 +4,9 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 
 const manifest = JSON.parse(await readFile('shared/route-manifest.json', 'utf8'))
-const knownPaths = new Set(manifest.map((route) => route.path))
+const library = JSON.parse(await readFile('shared/library-documents.json', 'utf8'))
+const documentPaths = library.map((entry) => `/documents/${entry.slug}/${entry.edition}.md`)
+const knownPaths = new Set([...manifest.map((route) => route.path), ...documentPaths])
 const origin = 'http://127.0.0.1:4173'
 const canonicalOrigin = 'https://1devteam.com'
 
@@ -31,6 +33,16 @@ try {
   })
 
   browser = await chromium.launch({ headless: true })
+  const downloads = await browser.newContext()
+  try {
+    for (const documentPath of documentPaths) {
+      const response = await downloads.request.get(`${origin}${documentPath}`)
+      const expected = await readFile(`public${documentPath}`, 'utf8')
+      if (!response.ok() || await response.text() !== expected) failures.push(`Library download missing or differs: ${documentPath}`)
+    }
+  } finally {
+    await downloads.close()
+  }
 
   for (const viewport of [
     { name: 'desktop', width: 1440, height: 900 },

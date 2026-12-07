@@ -10,6 +10,7 @@ import { HomePage } from '@/pages/HomePage'
 import { InsightArticlePage } from '@/pages/InsightArticlePage'
 import { InsightsPage } from '@/pages/InsightsPage'
 import { MethodPage } from '@/pages/MethodPage'
+import { LibraryPage } from '@/pages/LibraryPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PrivacyPage } from '@/pages/PrivacyPage'
 import { ProductsPage } from '@/pages/ProductsPage'
@@ -40,6 +41,9 @@ export function render(pathname: string) {
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/ajenda" element={<AjendaPage />} />
           <Route path="method" element={<MethodPage />} />
+          <Route path="library" element={<LibraryPage />} />
+          <Route path="library/:slug" element={<LibraryPage />} />
+          <Route path="library/:slug/:version" element={<LibraryPage />} />
           <Route path="insights" element={<InsightsPage />} />
           <Route path="insights/:slug" element={<InsightArticlePage />} />
           <Route path="about" element={<AboutPage />} />

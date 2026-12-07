@@ -148,17 +148,69 @@ export function MethodPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border)] bg-[var(--navy-950)] py-12 text-white">
-        <div className="container-site">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">Relationship between the three systems</p>
-          <div className="mt-5 grid gap-5 md:grid-cols-3">
-            <p className="text-lg font-semibold leading-relaxed">PRIDE defines how the work should be performed.</p>
-            <p className="text-lg font-semibold leading-relaxed">Snapshot increases the project context available to the model.</p>
-            <p className="text-lg font-semibold leading-relaxed">The Architectural Graph externalizes system structure for architecture-aware reasoning and proof.</p>
+      <section className="section-pad border-t border-[var(--border)] bg-[var(--surface)]">
+        <div className="container-site grid gap-12 lg:grid-cols-[0.34fr_0.66fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Developing engineering methods</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Trace, qualify and preserve continuity</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">These concepts extend existing practices. Their expected benefits remain subject to empirical qualification.</p>
           </div>
-          <p className="mt-6 max-w-4xl text-base leading-relaxed text-slate-300">
-            Each addresses a different source of error in AI-assisted software development. None substitutes for the others, and none is treated as a complete solution to software-development quality on its own.
-          </p>
+          <div className="max-w-4xl">
+            <article className="border-t border-[var(--border)] py-7">
+              <h3 className="text-2xl font-semibold">Trace-Grounded Structural Engineering (TGSE)</h3>
+              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Working methodology · partial demonstration</p>
+              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Map and trace the actual system, identify owners and contracts, decompose in dependency order, compare candidate structures and challenge the surviving design. Mapping, tracing and scoped simulations have been exercised; later integration and production stages remain unqualified as a complete method.</p>
+              <Link to="/library/tgse" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read TGSE</Link>
+            </article>
+            <article className="border-t border-[var(--border)] py-7">
+              <h3 className="text-2xl font-semibold">TGSE+ — Continuous Simulation-to-Build Engineering</h3>
+              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Proposed extension · qualification in progress</p>
+              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Advance the qualified model and implementation together: simulate, challenge, derive the build, verify actual runtime independently and reconcile the evidence. A synthetic pass is not runtime proof. The complete cycle has not been independently demonstrated through a fully qualified production system.</p>
+              <Link to="/library/tgse-plus" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read TGSE+</Link>
+            </article>
+            <article className="border-t border-[var(--border)] py-7">
+              <h3 className="text-2xl font-semibold">Live operational checklists</h3>
+              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Developing practice · working draft</p>
+              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Keep engineering standards present, define detailed current and upcoming work, maintain a live handoff, and update it after every pass. Preserve decisions, rejected alternatives, new obligations, unfinished work, branch relationships and return conditions. The hypothesis is that this external procedural memory helps reduce loss of project coherence across model transitions.</p>
+              <Link to="/library/operational-checklists" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read the checklist rules review edition</Link>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section className="section-pad border-t border-[var(--border)]" aria-labelledby="method-relationship">
+        <div className="container-site">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Complementary responsibilities</p>
+          <h2 id="method-relationship" className="mt-2 text-3xl font-semibold tracking-tight">One engineering process, distinct mechanisms</h2>
+          <p className="mt-4 max-w-4xl text-[17px] leading-relaxed text-[var(--text-muted)]">PRIDE and the live checklist span the lifecycle. Context, structural evidence, design qualification and implementation proof remain distinct. This describes intended relationships, not an implemented automated platform.</p>
+          <figure className="mt-8 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 md:p-8">
+            <div className="border-b border-[var(--border)] pb-5">
+              <h3 className="text-xl font-semibold">PRIDE — engineering action quality</h3>
+              <p className="mt-2 text-base text-[var(--text-muted)]">Read, understand, plan, execute, test, document and review throughout.</p>
+            </div>
+            <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ['Snapshot', 'Establish project context.'],
+                ['Architectural graphs / G.R.A.F.T.+', 'Expose structural facts; leave judgment with the receiving engineer or AI.'],
+                ['TGSE', 'Trace contracts, compare and challenge structures.'],
+                ['TGSE+', 'Simulate, implement, observe actual behavior and reconcile.'],
+              ].map(([name, description], index) => (
+                <li key={name} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-white p-4">
+                  <p className="text-sm font-semibold text-[var(--brand)]">Stage {index + 1}</p>
+                  <h3 className="mt-2 text-lg font-semibold">{name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{description}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 border-t border-[var(--border)] pt-5">
+              <h3 className="text-xl font-semibold">Live operational checklist — continuity across every stage</h3>
+              <p className="mt-2 text-base text-[var(--text-muted)]">Retain objectives, standards, evidence, decisions and unfinished work; feed observed results and new obligations into the next pass.</p>
+            </div>
+            <figcaption className="mt-5 text-sm text-[var(--text-muted)]">Conceptual lifecycle. Mechanisms are not assumed to operate as a single integrated or validated system.</figcaption>
+          </figure>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild><Link to="/library">Engineering document library</Link></Button>
+            <Button asChild variant="outline"><Link to="/research">Research and qualification questions</Link></Button>
+          </div>
         </div>
       </section>
     </>

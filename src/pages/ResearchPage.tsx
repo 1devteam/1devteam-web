@@ -35,7 +35,33 @@ export function ResearchPage() {
         </div>
       </PageHero>
 
-      <section className="section-pad" aria-labelledby="research-portfolio-heading">
+      <section className="section-pad" aria-labelledby="method-research-heading">
+        <div className="container-site grid gap-10 lg:grid-cols-[0.35fr_0.65fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Exploratory methodology work</p>
+            <h2 id="method-research-heading" className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Maintaining engineering coherence over time</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">TGSE, TGSE+ and live operational checklists are developing concepts. This is not a completed comparative study or a claim of universal improvement.</p>
+          </div>
+          <div className="max-w-4xl space-y-5 text-[17px] leading-relaxed text-[var(--text-muted)]">
+            <p>We are investigating whether trace-grounded design, cumulative simulation-to-build qualification and persistent engineering handoffs can help preserve contracts, decisions and objectives across extended AI-assisted work. The proposed mechanisms complement PRIDE, Snapshot and architectural graph tooling rather than replacing their responsibilities.</p>
+            <h3 className="text-xl font-semibold text-[var(--text)]">Proposed evaluation dimensions</h3>
+            <ul className="list-disc space-y-2 pl-6">
+              <li>Requirements and engineering standards retained across independent model handoffs.</li>
+              <li>Abandoned tasks, repeated investigations, architectural drift and competing ownership.</li>
+              <li>Corrective rework, missed consumers and regression propagation.</li>
+              <li>Simulation predictions compared with independently observed actual runtime behavior.</li>
+              <li>Context reconstruction effort, documentation maintenance cost and successful continuation.</li>
+            </ul>
+            <p>These are proposed measures, not measured outcomes. Compare against explicit baselines, control for project and tooling differences, and preserve negative, null and contradictory results. The existing longitudinal architectural reasoning study retains its separate intervention boundary.</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild><Link to="/method">Explore the methodology</Link></Button>
+              <Button asChild variant="outline"><Link to="/library">Read working documents</Link></Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section-pad border-t border-[var(--border)]" aria-labelledby="research-portfolio-heading">
         <div className="container-site">
           <div className="max-w-4xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Engineering status · 28 October 2026</p>

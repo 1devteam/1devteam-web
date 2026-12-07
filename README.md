@@ -59,6 +59,9 @@ does not display a false server-side delivery confirmation.
 | `/products` | Product portfolio |
 | `/products/ajenda` | Flagship product |
 | `/method` | How we work with AI |
+| `/library` | Versioned public engineering documents and Markdown downloads |
+| `/library/:slug` | Current public review edition |
+| `/library/:slug/:version` | Permanent version-specific reader |
 | `/insights` | Authority / SEO content |
 | `/about` | Company positioning |
 | `/contact` | Short qualification form |
@@ -139,3 +142,7 @@ A professional share for the live workbench, after this ships to `1devteam.com/g
 
 Keep claims to what the page actually does. Do not advertise Ajenda as a hosted product or G.R.A.F.T.+ as a planner.
 
+
+## Engineering document publication
+
+The public library uses `shared/library-documents.json`, the existing route manifest and matching Markdown files under `public/documents/`. Add a new immutable edition rather than editing an already published version; append the new entry, update the slug's canonical version and register its reader routes, then regenerate the sitemap. The route audit verifies reader/download equality, aliases and version identities; the browser audit fetches each download. Keep internal working documents private, review confidentiality and maturity before publishing, and identify adaptations as public review editions, not verbatim source copies. Do not treat a successful build as proof of the methodology's effectiveness.
