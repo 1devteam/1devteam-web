@@ -10,8 +10,7 @@ export function GraftReconstruct() {
     <section id="reconstruct" className="scroll-mt-24 border-b border-border">
       <div className="container-site max-w-3xl py-12 sm:py-16">
         <p className="mt-3 max-w-2xl text-pretty text-sm text-muted">
-          The map lives in this tab until you download it or leave. Run it again on the same SHA
-          for the same facts.
+          The map lives in this tab until you download it or leave. Reconstruct the same SHA to compare facts, subject to the same ingested files and detector version.
         </p>
         <div className="mt-8">
           <RepoForm onOpened={(id) => openProject(id)} />

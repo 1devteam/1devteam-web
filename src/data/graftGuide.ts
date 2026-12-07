@@ -19,7 +19,7 @@ export const graftGuideSections: readonly GuideSection[] = [
     title: 'What it is',
     body: [
       'G.R.A.F.T.+ — Graph Reasoning for Architecture, Fidelity & Traceability — maps a public GitHub repository at one SHA. The reconstruction is inventory, contracts, inner dependencies, unresolved imports, routes, wiring, participating Python functions and methods, direct tests, callable bindings, README claimed intent, and structural surfaces.',
-      'The download mirrors the current graft_plus fact pack: AI receiver guide, compact ASCII topology, JSON evidence graph, factual change set, completeness report, unresolved-reference ledger, and receipt. Source is not in the zip. Overlay stays residual.',
+      'The embedded browser port exports the following fact pack (canonical parity is not claimed): AI receiver guide, compact ASCII topology, JSON evidence graph, factual change set, completeness report, unresolved-reference ledger, and receipt. Source is not in the zip. Overlay stays residual.',
       'Human-facing name: G.R.A.F.T.+. Repository and package identifier: graft_plus. G.R.A.F.T.1st is a related but distinct line that models intended architecture before substantial implementation. This page is G.R.A.F.T.+ only.',
     ],
   },
@@ -46,7 +46,7 @@ export const graftGuideSections: readonly GuideSection[] = [
     steps: [
       {
         label: 'Paste owner/repo',
-        detail: 'A GitHub URL or git SSH form also works. Public repositories reconstruct without a token.',
+        detail: 'A GitHub URL or git SSH form also works. Public repositories can be reconstructed without a token, subject to GitHub limits. An optional session token supports authorized repository access.',
       },
       {
         label: 'Reconstruct',
@@ -67,7 +67,7 @@ export const graftGuideSections: readonly GuideSection[] = [
     title: 'Reading a pack',
     body: [
       'The receiver protocol is baked into every pack so a downstream AI does not need a second briefing. Read the ASCII topology as consumer → dependency, honor negatives, leave overlay residual, and do not invent files that were named as omitted.',
-      'Unresolved imports are facts: the specifier is not in this tree. They are not missing files and not a separate gap lane.',
+      'Unresolved imports record a specifier the instrument could not resolve in the ingested tree. They do not prove that a file is missing or a runtime dependency is absent.',
       'The packet repeats the boundary: product G.R.A.F.T.+, role fact-substrate, implementsPlan false, mergeAuthorization not-determined.',
     ],
   },
