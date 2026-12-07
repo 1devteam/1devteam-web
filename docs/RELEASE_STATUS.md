@@ -1,49 +1,35 @@
-# Public release status
+# Release status and evidence
 
-**Reviewed:** October 9, 2026
-
-## What is live
-
-- The complete React site is routed and buildable; the former construction-only
-  shell is removed.
-- Search indexing is enabled and the sitemap covers every public route.
-- `/robots.txt` is served by a Pages Function with no-store semantics so the
-  retired construction policy cannot remain cached at the custom domain.
-- Ajenda AI is presented as the flagship product and explicitly described as a
-  private, locally operational development system—not a generally available
-  hosted service.
-- `/graft` is the public **G.R.A.F.T.+** workbench: paste a public GitHub
-  repository, reconstruct one SHA, download one pack. `/wiki` serves the same
-  workbench and canonicalizes to `/graft`. Dedicated `/wiki/:id` references
-  remain. G.R.A.F.T.+ is a fact instrument: it observes and encodes; the
-  receiving AI owns blast radius, proof selection, risk, architecture, and
-  recommendations. It is not merge authority. The browser engine is manually
-  synchronized from semantic authority `1devteam/graft_plus`; current promoted
-  checkpoint is `42e0b4208ec4eb815943ae0dfcba5605dee223f2`, schema `1.11`.
-  Ajenda and Omnipath are derivation records, not this workbench.
-  See [`GRAFT.md`](GRAFT.md).
-- Official names are locked to G.R.A.F.T.+ and G.R.A.F.T.1st in public copy.
-- OmniPath recovery projects and SweepstacX are described with their recovery or
-  maturity limitations rather than implied production claims.
-- The contact form opens a pre-filled message in the visitor's email client. It
-  never reports server-side receipt because no server-side form service is
-  configured.
+Reviewed December 7, 2026. Source baseline: [dee3b10e54b7eb52e99118d999aca29066305792](https://github.com/1devteam/1devteam-web/commit/dee3b10e54b7eb52e99118d999aca29066305792).
 
 ## Verification
 
-- `npm run lint` completes with one existing non-blocking Fast Refresh warning.
-- `npm run build` passes TypeScript and Vite production compilation.
-- Local production preview returns HTTP 200 for primary routes and SPA fallback.
-- Cloudflare Pages serves `1devteam.com` and `www.1devteam.com` with HTTPS.
+- [Main CI](https://github.com/1devteam/1devteam-web/actions/runs/47745504920): completed successfully at the reviewed revision.
+- [PR #44 CI](https://github.com/1devteam/1devteam-web/actions/runs/46568799083): passed at its reconciled head.
+- [December 1 post-merge CI](https://github.com/1devteam/1devteam-web/actions/runs/46590440142): failed the production dependency audit for React Router. The current manifest advances react-router-dom to ^7.18.7; the newer main CI passes. The older failed run remains historical evidence, not an active blocker.
+- Current production deployment provenance, HTTPS behavior, live DNS and email delivery were not independently verified in this review.
 
-## Known limitations and future work
+CI success establishes the configured checks at a specific revision. It does not prove the external products or research methodologies.
 
-- Add a server-side contact endpoint only when delivery, abuse prevention,
-  privacy handling, and monitoring are configured together.
-- Replace research-style portfolio summaries with dated build journals and
-  screenshots as public evidence becomes available.
-- The public G.R.A.F.T.+ page maps public GitHub repositories in the browser
-  tab. The reconstruction is session-only. Overlay stays residual.
-  Cloudflare Email Routing for hello@ and ajenda-ai@ is a zone setting, not a
-  Pages build output.
-- Add automated browser accessibility and route tests to CI.
+## Implemented source behavior
+
+- React pages, route-specific indexing metadata, prerendering and Pages middleware.
+- G.R.A.F.T.+ browser reconstruction with in-memory session state and fact archive. Current schema and pending parity review are recorded in [GRAFT.md](GRAFT.md).
+- Versioned public engineering library, permanent edition URLs, current-edition aliases and Markdown downloads for PRIDE, TGSE, TGSE+ and operational checklists.
+- Dated portfolio and research descriptions that are not production certification of the referenced systems.
+- Contact through a prepared email-client message, without server-side delivery confirmation.
+- Automated dependency audits, lint, contrast, route/SEO, reconstruction, build and browser accessibility checks.
+
+See [architecture](ARCHITECTURE.md) for implementation ownership.
+
+## Historical continuity
+
+The October 9, 2026 release record documented retirement of the construction-only site, early schema 1.11 workbench promotion, local preview and then-observed HTTPS availability. Those observations remain in Git history. Automated browser accessibility and route audits, previously future work, are now implemented. Historical deployment observations must not be treated as current evidence.
+
+## Remaining work and boundaries
+
+- Verify current Pages production commit, HTTPS and changed public routes independently of CI.
+- Verify DNS and mail delivery when changing infrastructure; the source contract does not configure zone records.
+- Revalidate dated external engineering milestones at pinned upstream revisions before presenting them as current capabilities.
+- Keep research conclusions separate from publication and implementation status.
+- Consider a server-side contact service only with delivery, abuse prevention, privacy and monitoring addressed together.
