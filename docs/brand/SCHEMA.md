@@ -92,7 +92,7 @@ Source: `docs/brand/source/ajenda-brand-board.png`
 - UI type: Inter
 - Line: *The intelligent mission operating system that turns business intent into governed action.*
 - Product domain: ajenda-ai.com
-- Inbox: ajenda@1devteam.com
+- Inbox: ajenda-ai@1devteam.com (see [site configuration](../../src/data/site.ts) and [email contract](../../email-routing.json))
 
 Do not put Ajenda crimson on 1devteam chrome. Do not put the 1D mark on Ajenda product UI.
 
@@ -104,3 +104,7 @@ Public specimen: `/brand`
 - Don't pair the 1devteam mark with a different tagline
 - Don't mix the two palettes on the same lockup
 - Don't stretch the banner
+
+## Applied website tokens
+
+The brand palette is a design specification. [src/index.css](../../src/index.css) defines the applied website tokens: primary brand `#0047B3`, bright brand `#0066FF`, midnight `#0A1120`, and additional surface, text and status colors. Do not assume every design swatch is an applied UI token.

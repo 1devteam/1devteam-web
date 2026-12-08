@@ -52,7 +52,7 @@ export function GraftPage({ seoPath = "/graft" }: { seoPath?: string }) {
           </p>
           <p className="mt-4 text-base leading-relaxed text-slate-300">
             It is a fact instrument, not a planner and not merge authority. It does not calculate blast radius, select proof, classify risk, make architecture decisions, or recommend changes. The map lives in this tab
-            until you download it or leave. Run the same SHA again for the same facts.
+            until you download it or leave. Reconstruct the same SHA to compare facts, subject to the same ingested files and detector version.
           </p>
         </div>
       </section>

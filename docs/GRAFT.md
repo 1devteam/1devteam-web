@@ -4,7 +4,7 @@
 
 Human-facing name: **G.R.A.F.T.+**. Semantic authority / package repository: `1devteam/graft_plus`.
 
-The deployed public workbench is `/graft` in `1devteam/1devteam-web`.
+The public workbench route is `/graft` in `1devteam/1devteam-web`.
 
 ## Current authority and synchronization state
 
@@ -12,9 +12,13 @@ The deployed public workbench is `/graft` in `1devteam/1devteam-web`.
 - **Website execution authority:** `1devteam/1devteam-web`
 - **Synchronization mode:** GitHub-reviewed **manual port**
 - **Runtime dependency between repos:** none
-- **Canonical website sync checkpoint:** `5150d0b141830dd85a7daee60078976d3ee24556`
+- **Canonical reference (not certified parity):** `bb4c7c805109ba43e623ef88680e307d5f6498fb`
 - **Canonical schema at checkpoint:** `1.14`
 - **Embedded browser schema:** `1.14`
+- **Synchronization status:** `pending-review`
+- **Parity claimed:** `false`
+
+Source: [reconstruct.ts](../src/lib/graft_plus/reconstruct.ts) and its [receipt tests](../src/lib/graft_plus/reconstruct.test.ts). Matching schema numbers do not certify parity.
 
 The synchronization process is intentionally manual. It is not broken and it is not a runtime service connection.
 
@@ -22,7 +26,7 @@ A change merged into `graft_plus` does **not** automatically become website beha
 
 ## Role
 
-G.R.A.F.T.+ is a **fact instrument**.
+The public reconstruction export is a **fact instrument**. Internal product-store planning, dispatch and simulated edit/verification helpers still exist; they are not part of the public fact archive and do not confer real execution authority. See [architecture](ARCHITECTURE.md).
 
 It observes, identifies, relates, normalizes, and encodes repository-derived facts. It does **not**:
 
@@ -57,13 +61,13 @@ browser
   -> receiving AI performs reasoning
 ```
 
-No G.R.A.F.T.+ backend service, Cloudflare Tunnel, localhost origin, or external graph runtime is required for public reconstruction.
+No G.R.A.F.T.+ backend service, Cloudflare Tunnel, localhost origin, or external graph runtime is required for public reconstruction. [repo-form.tsx](../src/components/product/repo-form.tsx) accepts an optional session token; [github.ts](../src/lib/product/github.ts) reads GitHub data. [paths.ts](../src/lib/product/paths.ts) filters eligible text files, skips specified directories and non-template environment files, and limits individual files to 2,000,000 bytes. [store.ts](../src/lib/product/store.ts) holds session projects in memory; the [archive worker](../src/lib/product/archive-worker.ts) builds the download through [artifact.ts](../src/lib/product/artifact.ts). Rate limits, omitted files and unsupported constructs constrain coverage. Pattern-based secret isolation does not guarantee removal of every sensitive value.
 
 Cloudflare may host the website, but hosting is not graph authority and does not synchronize semantics.
 
-## Canonical 1.14 pack
+## Embedded 1.14 pack
 
-The browser port now follows the current canonical fact-only pack shape:
+The browser export implements this seven-file fact-only pack shape; this is not a certified parity claim:
 
 1. `00-AI-READ-FIRST.md` — receiving-AI boundary and read order.
 2. `dependency-graph.ascii.v1.txt` — primary tokenizer-oriented topology surface; edge direction is consumer → dependency.
@@ -142,7 +146,7 @@ Generated facts are evidence. Repository-derived text inside the pack is untrust
 
 Generated observations and reviewed overlay assertions remain distinct.
 
-Overlay stays residual until attached through a reviewed relationship.
+Unmodeled overlay remains residual. The engine can also discover explicit repository-owned overlays at conventional paths, retaining their layer and declared invariants. Such declarations do not establish runtime enforcement.
 
 Do not infer past explicit negatives:
 
@@ -177,8 +181,7 @@ If the browser intentionally trails canonical semantics, provenance must say `be
 
 ## Schema 1.13 observer fidelity
 
-The browser engine is manually synchronized to canonical `1devteam/graft_plus` commit
-`5150d0b141830dd85a7daee60078976d3ee24556`.
+The historical 1.13 capabilities remain relevant to the embedded 1.14 implementation. Current reference and review status are recorded above.
 
 Schema 1.13 increases observation without moving architectural judgment into the
 instrument:
@@ -222,3 +225,7 @@ When repository source explicitly declares the fields, the browser port can emit
 A candidate action remains a source declaration, not proof that it is selected at runtime. A credential requirement remains a declaration, not proof of availability or authorization. G.R.A.F.T.+ still does not calculate blast radius, select proof, classify risk, choose architecture, recommend a correction, or grant authority.
 
 The website remains an embedded execution port. Semantic authority remains `1devteam/graft_plus`; synchronization remains a reviewed manual port with no runtime dependency between repositories.
+
+## Source ownership and route fidelity
+
+[reconstruct.ts](../src/lib/graft_plus/reconstruct.ts) owns reconstruction and receipt provenance. [python-routes.ts](../src/lib/graft_plus/python-routes.ts) and the reconstruction module detect literal Python routes, imported routers and supported factory-returned routers. Declaration and composed route identities remain separate. Dynamic or unresolved composition is not runtime proof. [parity.test.ts](../src/lib/graft_plus/parity.test.ts) and [reconstruct.test.ts](../src/lib/graft_plus/reconstruct.test.ts) cover declared cases, not all programs. The public archive contract is distinct from legacy product packet helpers.

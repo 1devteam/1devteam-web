@@ -143,7 +143,7 @@ export const substrateResearch = {
   researchUrl: 'https://github.com/1devteam/rd-program/tree/main/studies/machine-native-substrate',
 } as const
 
-// Dated cross-project portfolio status. Engineering sources govern capability
+// Historical cross-project portfolio checkpoints, not a live status feed. Engineering sources govern capability
 // claims; rd-program governs independent study results (and is private).
 export const researchPortfolio = [
   {
@@ -159,9 +159,9 @@ export const researchPortfolio = [
   {
     name: 'G.R.A.F.T.+',
     scope: 'Machine-native architecture observation',
-    status: 'Canonical schema 1.14 · reviewed browser implementation',
+    status: 'Schema 1.14 · browser port pending parity review',
     description:
-      'The canonical engine reconstructs source-anchored declarations, participating callable topology, routes, dependencies, security boundaries and runtime contracts. The website runs a separately reviewed embedded browser port. The receiving AI makes design and risk judgments.',
+      'The canonical engine reconstructs source-anchored declarations, participating callable topology, routes, dependencies, security boundaries and runtime contracts. The website runs an embedded manual port; its receipt records pending-review and does not claim canonical parity. The receiving AI makes design and risk judgments.',
     evidenceLabel: 'Canonical schema 1.14',
     evidenceUrl: 'https://github.com/1devteam/graft_plus/pull/25',
     accessNote: 'The observer does not plan, grant execution authority or approve merges.',

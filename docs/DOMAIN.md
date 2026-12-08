@@ -28,7 +28,7 @@ The domain remains registered at Northwest. Cloudflare is authoritative for DNS 
 
 Production deployment is controlled by the **Cloudflare Pages Git integration**. A reviewed merge to `main` is the normal production release path.
 
-Current settings:
+Documented intended settings (live dashboard, DNS and delivery require separate verification):
 
 - Repository: `1devteam/1devteam-web`
 - Production branch: `main`
@@ -48,12 +48,12 @@ For custom-domain changes, use the Cloudflare dashboard for the `1devteam` Pages
 
 If email is hosted by Northwest or another provider, preserve the required MX, SPF, DKIM, DMARC, and verification records when changing DNS. Website changes must not disturb mail routing.
 
-Public inboxes, both forward to `gabe.n.fat@outlook.com`:
+Public inboxes, configured in the repository contract to forward to `gabe.n.fat@outlook.com` (live delivery not established by source alone):
 
 - hello@1devteam.com
 - ajenda-ai@1devteam.com
 
-Repo contract: [`email-routing.json`](../email-routing.json). Inbound worker (if Email Routing is bound to a Worker): [`workers/email-inbound.ts`](../workers/email-inbound.ts).
+Repo contract: [`email-routing.json`](../email-routing.json). There is no inbound email Worker source in this revision.
 
 This site cannot set MX. Cloudflare Email Routing on the `1devteam.com` zone must:
 
@@ -68,7 +68,7 @@ This site cannot set MX. Cloudflare Email Routing on the `1devteam.com` zone mus
 - Cloudflare terminates HTTPS for the site.
 - Keep HTTPS enforcement enabled.
 - If a canonical-host redirect between apex and `www` is desired, configure it deliberately in Cloudflare and verify both hosts afterward.
-- SPA routing is provided by the repository's Cloudflare Pages routing/fallback configuration; do not replace that behavior as part of an unrelated domain change.
+- [Pages middleware](../functions/_middleware.ts) serves prerendered documents using the [route manifest](../shared/route-manifest.json), rewrites metadata, attaches nonce-based CSP, redirects legacy routes and returns HTTP 404 for unknown application paths. Static assets pass through. Do not replace this with a blanket SPA fallback.
 
 ## Release verification
 
