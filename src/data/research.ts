@@ -180,3 +180,20 @@ export const researchPortfolio = [
 
 export const researchPortfolioIntro =
   'Research connects three distinct systems: Ajenda AI as a governed execution environment, G.R.A.F.T.+ as an observational fact instrument, and Substrate as an experimental AI-native computational workspace. Each maintains separate implementation authority and evidence limits.'
+
+// A dated research checkpoint, not a revision of either published method edition.
+export const tgseCheckpoint = {
+  date: '17 December 2026',
+  title: 'From structural simulation to existing application code',
+  observation:
+    'In a bounded Ajenda interpretation experiment, an amended set of 120 developmental ordering cases moved from 82 passing in the parent variant to 120 passing in the candidate. The reconciled application-code candidate also passed 33 recursive-cycle checks and 17 provenance controls. These are designed developmental fixtures, not independent held-out results.',
+  qualification:
+    'The application-code advancement remains a draft. Local unit, contract and deployment tests passed within the tested scope; the observed CI run still had failures in feedback-contract proof, live runtime proof and frontend dependency scanning. Durable learning, full persisted-state compatibility, provider execution and production readiness remain unqualified.',
+  significance:
+    'The experiments suggest a way to discover structural deficiencies, compare alternatives, preserve unaffected behavior and move bounded improvements into existing contracts. They do not establish that TGSE causes better outcomes or lower engineering cost than conventional methods.',
+  next:
+    'The next research goal is controlled comparison on the same engineering tasks: measure corrective rework, integration distance, retained contracts, escaped defects and total engineering effort using independently defined acceptance criteria. G.R.A.F.T.+ supplies inspectable source facts; G.R.A.F.T.1st offers a separate intended-architecture research direction. Neither is runtime authority.',
+  collaboration:
+    'We welcome research collaborators, engineering design partners and sponsors interested in independent replication or bounded architecture and software-maintenance experiments.',
+  evidenceUrl: 'https://github.com/1devteam/ajenda-ai/pull/762',
+} as const

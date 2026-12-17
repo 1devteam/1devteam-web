@@ -10,6 +10,7 @@ import {
   substrateResearch,
   researchPortfolio,
   researchPortfolioIntro,
+  tgseCheckpoint,
 } from '@/data/research'
 import { PageHero } from '@/components/shared/PageHero'
 import { Seo } from '@/components/shared/Seo'
@@ -57,6 +58,31 @@ export function ResearchPage() {
               <Button asChild><Link to="/method">Explore the methodology</Link></Button>
               <Button asChild variant="outline"><Link to="/library">Read working documents</Link></Button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tgse-checkpoint" className="section-pad border-t border-[var(--border)] bg-[var(--surface)]" aria-labelledby="tgse-checkpoint-heading">
+        <div className="container-site grid gap-10 lg:grid-cols-[0.35fr_0.65fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">TGSE research checkpoint · {tgseCheckpoint.date}</p>
+            <h2 id="tgse-checkpoint-heading" className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{tgseCheckpoint.title}</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">Trace-Grounded Structural Engineering and its continuous simulation-to-build extension, TGSE+, remain developing methods.</p>
+          </div>
+          <div className="max-w-4xl space-y-5 text-[17px] leading-relaxed text-[var(--text-muted)]">
+            <h3 className="text-xl font-semibold text-[var(--text)]">Observed evidence and limits</h3>
+            <p>{tgseCheckpoint.observation}</p>
+            <p>{tgseCheckpoint.qualification}</p>
+            <p>{tgseCheckpoint.significance}</p>
+            <h3 className="text-xl font-semibold text-[var(--text)]">Next experiment and collaboration</h3>
+            <p>{tgseCheckpoint.next}</p>
+            <p>{tgseCheckpoint.collaboration}</p>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-[var(--brand)]">
+              <a href={tgseCheckpoint.evidenceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">Draft engineering evidence</a>
+              <Link to="/library/tgse/v1" className="hover:underline">TGSE review edition</Link>
+              <Link to="/library/tgse-plus/v1" className="hover:underline">TGSE+ review edition</Link>
+            </div>
+            <Button asChild><Link to="/contact">Discuss research collaboration</Link></Button>
           </div>
         </div>
       </section>
