@@ -40,7 +40,7 @@ export function ResearchPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Exploratory methodology work</p>
             <h2 id="method-research-heading" className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Maintaining engineering coherence over time</h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">TGSE, TGSE+ and live operational checklists are developing concepts. This is not a completed comparative study or a claim of universal improvement.</p>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">TGSE and TGSE+ are active engineering methods being exercised through isolated, executable candidates. Live operational checklists support continuity. The engineering checkpoints are distinct from the formal comparative research study.</p>
           </div>
           <div className="max-w-4xl space-y-5 text-[17px] leading-relaxed text-[var(--text-muted)]">
             <p>We are investigating whether trace-grounded design, cumulative simulation-to-build qualification and persistent engineering handoffs can help preserve contracts, decisions and objectives across extended AI-assisted work. The proposed mechanisms complement PRIDE, Snapshot and architectural graph tooling rather than replacing their responsibilities.</p>
@@ -52,10 +52,58 @@ export function ResearchPage() {
               <li>Simulation predictions compared with independently observed actual runtime behavior.</li>
               <li>Context reconstruction effort, documentation maintenance cost and successful continuation.</li>
             </ul>
-            <p>These are proposed measures, not measured outcomes. Compare against explicit baselines, control for project and tooling differences, and preserve negative, null and contradictory results. The existing longitudinal architectural reasoning study retains its separate intervention boundary.</p>
+            <p>These remain evaluation dimensions, not comparative findings. The dated TGSE checkpoint below records actual engineering results within their tested scope. Preserve unsuccessful runs and competing explanations; the longitudinal architectural reasoning study retains its separate intervention boundary.</p>
             <div className="flex flex-wrap gap-3">
               <Button asChild><Link to="/method">Explore the methodology</Link></Button>
               <Button asChild variant="outline"><Link to="/library">Read working documents</Link></Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tgse-progress" className="scroll-mt-24 section-pad border-t border-[var(--border)] bg-[var(--surface)]" aria-labelledby="tgse-progress-heading">
+        <div className="container-site grid gap-10 lg:grid-cols-[0.35fr_0.65fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">TGSE development checkpoint · 21 December 2026</p>
+            <h2 id="tgse-progress-heading" className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">From structural simulation to verified live results</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">Ajenda TGSE-014L · isolated Architecture 01 candidate. Development evidence, not a production release.</p>
+          </div>
+          <div className="max-w-4xl space-y-6 text-[17px] leading-relaxed text-[var(--text-muted)]">
+            <p>TGSE (Trace-Grounded Structural Engineering) identifies the actual owners, inputs, contracts and downstream consumers of a capability. TGSE+ carries those findings into successive executable candidates, keeping the production system separate. Experiments can reveal the next development problem; a production rebuild between each experimental advancement is not required.</p>
+            <h3 className="text-xl font-semibold text-[var(--text)]">How we reached this point</h3>
+            <ol className="list-decimal space-y-2 pl-6">
+              <li>Established a dedicated simulation repository on December 20, with a frozen Ajenda snapshot, source manifests, bracketed system graph, ownership documents and reproducible scenario runners.</li>
+              <li>Designed three alternative intelligence architectures, expanded their specifications with producer/consumer contracts and 22 anticipated risks, and ran comparative candidates against common controls.</li>
+              <li>Ran ten mission scenarios with runtime evidence collection. The TGSE-004 archive recorded no independently verified fulfillments despite successful test-runner exits. TGSE-012 qualified three fixture missions; TGSE-013 and 014A qualified four. The remaining blocked cases are retained as development obligations.</li>
+              <li>Focused development on Architecture 01 and exercised the existing API, compiler, worker and CRM adapter in an isolated environment. Progressed from exact named retrieval through collection scope, associations, missing attributes, empty results, conditional composition and reciprocal expression.</li>
+            </ol>
+            <h3 className="text-xl font-semibold text-[var(--text)]">Latest bounded result</h3>
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ['187', 'Native tests passed in the selected suite'],
+                ['14/14', 'Reciprocal contract controls passed'],
+                ['1/1', 'Live read mission independently verified'],
+              ].map(([value, label]) => (
+                <div key={label} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-white p-4">
+                  <dt className="text-sm leading-relaxed text-[var(--text-muted)]">{label}</dt>
+                  <dd className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)]">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>In TGSE-014L, Ajenda expressed the same typed CRM meaning in different wording, reinterpreted it and preserved the selected jobs, actions, restrictions, approvals, coverage, planned steps and deliverable contract. Only the regenerated mission was executed. The independent provider witness confirmed one exact company match from three scanned records, one exact association and three requested missing-attribute observations. Earlier zero-match testing distinguished unknown properties from confirmed nonmatches.</p>
+            <p>These observations establish a bounded simulation-to-live-read advancement, not unrestricted language understanding, deployed production readiness, or durable relational learning. Test suites vary between candidates; passing counts are not comparative performance measures. No production Ajenda rebuild or live CRM write was performed for this qualification. Private provider identities and internal evidence remain access-controlled.</p>
+            <h3 className="text-xl font-semibold text-[var(--text)]">Further development</h3>
+            <ul className="list-disc space-y-2 pl-6">
+              <li>Automate candidate preparation, dependency tracing, cumulative mission qualification, evidence packaging and advancement lineage.</li>
+              <li>Generalize conditions, references, quantity and deliverable relationships across unfamiliar missions; share mechanisms between ingestion and expression.</li>
+              <li>Qualify durable relational acquisition, independent reinforcement, correction, retention and reuse with a fixed learning algorithm.</li>
+              <li>Use native runtime graphs for mission observations and gradually advance Shadow as a recursive improvement layer over retained experience, without granting it execution or promotion authority.</li>
+              <li>Reconcile the surviving candidate with production at a coherent, reviewed capability boundary.</li>
+            </ul>
+            <p>Engineering progress is measured by reusable capabilities and independently observed fulfillment, not test totals alone. Both failed and successful experiments guide the next advancement.</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild><Link to="/method">Explore TGSE and TGSE+</Link></Button>
+              <Button asChild variant="outline"><Link to="/library/tgse">Read the original TGSE review edition</Link></Button>
             </div>
           </div>
         </div>

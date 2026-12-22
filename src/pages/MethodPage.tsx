@@ -153,20 +153,23 @@ export function MethodPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Developing engineering methods</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">Trace, qualify and preserve continuity</h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">These concepts extend existing practices. Their expected benefits remain subject to empirical qualification.</p>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">These methods extend existing practices through active engineering experiments. Findings apply to the tested scope; broader comparative benefits are not yet measured.</p>
           </div>
           <div className="max-w-4xl">
             <article className="border-t border-[var(--border)] py-7">
               <h3 className="text-2xl font-semibold">Trace-Grounded Structural Engineering (TGSE)</h3>
-              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Working methodology · partial demonstration</p>
-              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Map and trace the actual system, identify owners and contracts, decompose in dependency order, compare candidate structures and challenge the surviving design. Mapping, tracing and scoped simulations have been exercised; later integration and production stages remain unqualified as a complete method.</p>
+              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Active engineering methodology · bounded live qualification</p>
+              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Map and trace the actual system, identify owners and contracts, decompose in dependency order, compare candidate structures and challenge the surviving design. In Ajenda, a dedicated simulation repository, three architecture specifications, frozen baselines and graph-observed mission runs have advanced existing mechanisms from fixture qualification to a bounded, independently verified live CRM read. The whole production system remains unqualified by these experiments.</p>
               <Link to="/library/tgse" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read TGSE</Link>
             </article>
             <article className="border-t border-[var(--border)] py-7">
               <h3 className="text-2xl font-semibold">TGSE+ — Continuous Simulation-to-Build Engineering</h3>
-              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Proposed extension · qualification in progress</p>
-              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Advance the qualified model and implementation together: simulate, challenge, derive the build, verify actual runtime independently and reconcile the evidence. A synthetic pass is not runtime proof. The complete cycle has not been independently demonstrated through a fully qualified production system.</p>
-              <Link to="/library/tgse-plus" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read TGSE+</Link>
+              <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Active experimental extension · TGSE-014L checkpoint</p>
+              <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Advance the qualified candidate and implementation together: simulate, observe actual runtime, locate the first divergence, correct the responsible mechanism, verify independently and retain the advancement. Isolated candidates can evolve without a production build at each step. At the December 21 checkpoint, reciprocal mission expression preserved 14 contract controls and the regenerated mission fulfilled an independently verified live CRM read. Production promotion, generalization and durable experiential learning remain separate qualification boundaries.</p>
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-[var(--brand)]">
+                <Link to="/library/tgse-plus" className="underline">Read TGSE+</Link>
+                <Link to="/research#tgse-progress" className="underline">December 21 progress and findings</Link>
+              </div>
             </article>
             <article className="border-t border-[var(--border)] py-7">
               <h3 className="text-2xl font-semibold">Live operational checklists</h3>

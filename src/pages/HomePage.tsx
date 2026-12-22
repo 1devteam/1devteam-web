@@ -88,7 +88,7 @@ export function HomePage() {
           <div className="max-w-4xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">AI-assisted development systems</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">An evolving methodology for coherent engineering</h2>
-            <p className="mt-4 text-[18px] leading-relaxed text-[var(--text-muted)]">PRIDE governs process, Snapshot transfers project context, and the Architectural Graph exposes system structure. TGSE, TGSE+ and live operational checklists extend this work into trace-grounded design, simulation-to-build qualification and continuity across development sessions. These extensions remain works in progress, not a validated integrated platform.</p>
+            <p className="mt-4 text-[18px] leading-relaxed text-[var(--text-muted)]">PRIDE governs process, Snapshot transfers project context, and the Architectural Graph exposes system structure. TGSE, TGSE+ and live operational checklists extend this work into trace-grounded design, simulation-to-build qualification and continuity across development sessions. The December 21 TGSE checkpoint demonstrates bounded live mission fulfillment through an isolated experimental candidate. The broader methodology and integrated production system remain in development.</p>
           </div>
           <div className="mt-10 grid gap-7 lg:grid-cols-3">
             {developmentSystems.map((system) => (
@@ -107,6 +107,7 @@ export function HomePage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild><Link to="/method">Explore the evolving methodology</Link></Button>
             <Button asChild variant="outline"><Link to="/library">Read engineering documents</Link></Button>
+            <Button asChild variant="outline"><Link to="/research#tgse-progress">TGSE progress and findings</Link></Button>
           </div>
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:items-start">
             <figure id="pride-protocol" className="scroll-mt-24">
