@@ -131,6 +131,32 @@ try {
             .join(', ')
           failures.push(`${viewport.name} ${route.path}: axe violations: ${summary}`)
         }
+        if (route.path === '/tgse') {
+          if (!await page.getByText('Review incomplete', { exact: true }).isVisible()) throw new Error('empty charter unexpectedly ready')
+          for (const [id, value] of Object.entries({ project: 'Browser control', baseline: 'base123', candidate: 'cand456', objective: 'restore behavior', constraints: 'no writes', structure: 'source map reference' })) {
+            await page.locator(`#tgse-${id}`).fill(value)
+          }
+          for (const [index, scenario] of (await page.locator('fieldset').all()).entries()) {
+            await scenario.getByLabel('Scenario name').fill('Control ' + index)
+            await scenario.getByLabel('Expected behavior').fill('Observed evidence matches expectation')
+            await scenario.getByLabel('Baseline observed result').selectOption('fail')
+            await scenario.getByLabel('Candidate observed result').selectOption('pass')
+            await scenario.getByLabel('Baseline evidence reference').fill('baseline log')
+            await scenario.getByLabel('Candidate evidence reference').fill('candidate log')
+          }
+          if (!await page.getByText('Ready for engineering review', { exact: true }).isVisible()) throw new Error('complete comparison did not update')
+          const downloading = page.waitForEvent('download')
+          await page.getByRole('button', { name: 'Download project packet' }).click()
+          const download = await downloading
+          const packet = JSON.parse(await readFile(await download.path(), 'utf8'))
+          if (packet.comparison.improvements !== 2 || packet.evidenceStatus !== 'operator-reported; not independently verified') throw new Error('incorrect downloaded comparison')
+          await page.locator('#tgse-candidate').fill('different revision')
+          if (!await page.getByText('Review incomplete', { exact: true }).isVisible()) throw new Error('stale comparison retained')
+          await page.locator('#tgse-import').setInputFiles({name:'packet.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))})
+          await page.getByText('Ready for engineering review', { exact: true }).waitFor()
+          if (new URL(await page.getByRole('link', {name:'Request a TGSE engagement'}).getAttribute('href')).pathname !== 'hello@1devteam.com') throw new Error('managed intake destination changed')
+        }
+
       } catch (error) {
         failures.push(`${viewport.name} ${route.path}: ${error instanceof Error ? error.message : String(error)}`)
       }

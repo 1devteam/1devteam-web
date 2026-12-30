@@ -15,6 +15,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PrivacyPage } from '@/pages/PrivacyPage'
 import { ProductsPage } from '@/pages/ProductsPage'
 import { ResearchPage } from '@/pages/ResearchPage'
+import { TgsePage } from '@/pages/TgsePage'
 import { ServicesPage } from '@/pages/ServicesPage'
 import { TermsPage } from '@/pages/TermsPage'
 import { TrustPage } from '@/pages/TrustPage'
@@ -37,6 +38,7 @@ export function render(pathname: string) {
           <Route path="wiki/:id" element={<WikiEntryPage />} />
           <Route path="research" element={<ResearchPage />} />
           <Route path="services" element={<ServicesPage />} />
+          <Route path="tgse" element={<TgsePage />} />
           <Route path="enterprise" element={<EnterprisePage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/ajenda" element={<AjendaPage />} />

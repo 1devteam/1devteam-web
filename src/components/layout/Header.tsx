@@ -5,7 +5,7 @@ import { navLinks } from '@/data/site'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-const primaryNavLinks = [...navLinks, { label: 'R&D', href: '/research' }] as const
+const primaryNavLinks = navLinks
 
 export function Header() {
   const [open, setOpen] = useState(false)
