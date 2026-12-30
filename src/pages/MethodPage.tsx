@@ -161,6 +161,7 @@ export function MethodPage() {
               <p className="mt-2 text-sm font-semibold text-[var(--brand)]">Active engineering methodology · bounded live qualification</p>
               <p className="mt-3 text-[17px] leading-relaxed text-[var(--text-muted)]">Map and trace the actual system, identify owners and contracts, decompose in dependency order, compare candidate structures and challenge the surviving design. In Ajenda, a dedicated simulation repository, three architecture specifications, frozen baselines and graph-observed mission runs have advanced existing mechanisms from fixture qualification to a bounded, independently verified live CRM read. The whole production system remains unqualified by these experiments.</p>
               <Link to="/library/tgse" className="mt-4 inline-block font-semibold text-[var(--brand)] underline">Read TGSE</Link>
+              <Link to="/tgse" className="ml-4 inline-block font-semibold text-[var(--brand)] underline">Use TGSE</Link>
             </article>
             <article className="border-t border-[var(--border)] py-7">
               <h3 className="text-2xl font-semibold">TGSE+ — Continuous Simulation-to-Build Engineering</h3>

@@ -17,7 +17,7 @@ export function ServicesPage() {
         title="Software and systems development for difficult problems"
         description="1DevTeam provides development work across new systems, existing architectures, product development, remediation, integrations, and AI-enabled software. The service category follows the system being changed rather than forcing the problem into a fixed delivery template."
       >
-        <Button asChild><Link to="/contact">Discuss a project</Link></Button>
+        <div className="flex flex-wrap gap-3"><Button asChild><Link to="/contact">Discuss a project</Link></Button><Button asChild variant="outline"><Link to="/tgse">TGSE engineering service</Link></Button></div>
       </PageHero>
 
       <section className="section-pad">

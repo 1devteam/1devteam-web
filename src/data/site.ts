@@ -33,6 +33,7 @@ export const navLinks = [
   { label: 'G.R.A.F.T.+', href: '/graft' },
   { label: 'Products', href: '/products' },
   { label: 'Services', href: '/services' },
+  { label: 'TGSE', href: '/tgse' },
   { label: 'Method', href: '/method' },
   { label: 'About', href: '/about' },
 ] as const
@@ -47,6 +48,7 @@ export const footerLinks = {
   ],
   offerings: [
     { label: 'Services', href: '/services' },
+    { label: 'TGSE', href: '/tgse' },
     { label: 'Complex Systems', href: '/enterprise' },
     { label: 'Products', href: '/products' },
     { label: 'Ajenda AI', href: '/products/ajenda' },

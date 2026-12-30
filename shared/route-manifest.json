@@ -135,6 +135,15 @@
     "sitemap": true
   },
   {
+    "path": "/tgse",
+    "title": "TGSE Engineering Service · 1DevTeam",
+    "description": "Trace-grounded engineering for difficult software changes. Use the TGSE workbench or request managed reconstruction, simulation and implementation from 1DevTeam.",
+    "robots": "index, follow",
+    "type": "website",
+    "lastmod": "2026-12-30",
+    "sitemap": true
+  },
+  {
     "path": "/enterprise",
     "title": "Complex Systems & Software Architecture · 1DevTeam",
     "description": "System-level software development for complex architectures where changes can cross state, security, authority, data, integration, runtime, and operational boundaries.",
