@@ -21,3 +21,23 @@ Build a general, repository-independent TGSE execution package with the existing
 ## Release checks
 
 Use the existing Pages Git-connected release path. Route manifest, sitemap, client routing, SSR routing, accessible controls, comparison tests, import/export and no automatic external calls are qualification surfaces. A PR is not a live deployment.
+
+## MCP compatibility preview
+
+The service exposes a stateless Streamable HTTP MCP endpoint at `https://1devteam.com/tgse/mcp` once deployed. It provides four deterministic operations:
+
+- `tgse_method`: current procedure, responsibility boundaries and capabilities.
+- `tgse_prepare_packet`: charter and scenario definitions, same packet schema as the website.
+- `tgse_compare_packet`: recompute comparison for supplied observed results, no independent verification.
+- `graft_reconstruct_sources`: a small supplied source slice (12 files, 24 KB aggregate), with input SHA256 hashes and actual existing GRAFT+ browser-port artifacts. The declared revision is not fetched or independently verified. Not a complete-repository map.
+
+The endpoint is anonymous, stateless and does not retrieve private data, fetch external repositories, retain source or state, execute code, accept credentials, access customer accounts, spend money, or authorize deployment. Use only sanitized public inputs. Project packets remain client-owned and portable. Both request and response sizes are bounded; unsafe paths, credential-like inputs, batches and unknown hosts/origins are rejected. The existing site owns HTTP delivery. Real cloud execution and runtime Shadow instrumentation will require an authenticated isolated runner. No customer production credentials belong in this service.
+
+For Codex CLI, after deployment is verified:
+
+```sh
+codex mcp add tgse --url https://1devteam.com/tgse/mcp
+codex mcp list
+```
+
+For other compatible MCP clients, configure the same Streamable HTTP URL (no authentication for this public preview). For eligible ChatGPT workspace plans, add a custom MCP server through Plugins and review the tool metadata. This does not automatically install a plugin into a personal Dot or publish it in the directory. Public plugin distribution requires separate review. In all cases the receiving AI guides the engineering process and retains the packet.

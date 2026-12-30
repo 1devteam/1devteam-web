@@ -176,6 +176,8 @@ async function spaDocument(
 export const onRequest: PagesFunction<AssetEnv> = async (context) => {
   const requestUrl = new URL(context.request.url)
 
+  if (requestUrl.pathname === '/tgse/mcp') return context.next()
+
   if (requestUrl.pathname.startsWith('/__prerender/')) {
     return new Response('Not found', {
       status: 404,
