@@ -32,7 +32,7 @@ export function createTgseMcp() {
   }, () => result({
     name: 'Trace-Grounded Structural Engineering', method: 'https://1devteam.com/library/tgse/v1', continuousMethod: 'https://1devteam.com/library/tgse-plus/v1',
     process: ['Reconstruct actual source and contracts; establish a pinned baseline.', 'Define objective, invariants and independent positive and failure-path scenarios.', 'Construct reversible candidate and exercise baseline/candidate in isolated comparable environments.', 'Trace first divergence, correct owning mechanism, and repeat until evidence supports the scope.', 'Verify actual runtime, preserve residuals and rollback, then separately decide promotion.'],
-    capability: { charter: 'available', scopedSourceReconstruction: 'available', pairedEvidenceComparison: 'available', runtimeSimulation: 'not available at this endpoint', shadowCapture: 'not available at this endpoint', persistentProjectState: 'client-owned packet' }, toolAuthority: 'none',
+    capability: { charter: 'available', scopedSourceReconstruction: 'available', pairedEvidenceComparison: 'available', runtimeSimulation: 'not available at this endpoint', shadowCapture: 'not available at this endpoint', persistentProjectState: 'client-owned packet', localPythonRunner: 'Optional separately installed operator-owned MCP runner: https://github.com/1devteam/1devteam-web/tree/main/tools/tgse-runner; this hosted endpoint cannot invoke it' }, toolAuthority: 'none',
   }))
   server.registerTool('tgse_prepare_packet', {
     description: 'Use to establish a TGSE charter and independently specified scenarios. Returns the same versioned packet used by the website; no tests are marked run.',

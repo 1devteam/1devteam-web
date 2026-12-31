@@ -1,0 +1,49 @@
+name: TGSE isolated runner
+on:
+  pull_request:
+    paths:
+      - "tools/tgse-runner/**"
+      - ".github/workflows/tgse-runner.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/tgse-runner/**"
+      - ".github/workflows/tgse-runner.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install MCP SDK
+        run: python -m pip install -r tools/tgse-runner/requirements.txt
+      - name: Resolve local Python image to its immutable digest
+        run: |
+          docker pull python:3.12-slim
+          image="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-slim)"
+          echo "TGSE_TEST_IMAGE=$image" >> "$GITHUB_ENV"
+          docker version
+      - name: Test actual paired containers, isolation, and MCP client
+        run: python -m unittest discover -s tools/tgse-runner -v
+      - name: Reconstruct exact historical external repository commits
+        run: |
+          git clone --quiet https://github.com/pallets/itsdangerous.git "$RUNNER_TEMP/itsdangerous"
+          mkdir -m 700 "$RUNNER_TEMP/tgse-external-results"
+      - name: Run real external historical behavior comparison
+        run: python tools/tgse-runner/qualify_external.py --repository "$RUNNER_TEMP/itsdangerous" --output "$RUNNER_TEMP/tgse-external-results"
+      - name: Preserve actual evidence for review
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tgse-external-real-execution
+          path: ${{ runner.temp }}/tgse-external-results/
+          if-no-files-found: ignore
+          retention-days: 7

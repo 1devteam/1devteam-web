@@ -41,3 +41,7 @@ codex mcp list
 ```
 
 For other compatible MCP clients, configure the same Streamable HTTP URL (no authentication for this public preview). For eligible ChatGPT workspace plans, add a custom MCP server through Plugins and review the tool metadata. This does not automatically install a plugin into a personal Dot or publish it in the directory. Public plugin distribution requires separate review. In all cases the receiving AI guides the engineering process and retains the packet.
+
+## Local runner release
+
+The separately installed [TGSE local paired Python runner](../tools/tgse-runner/README.md) provides actual digest-pinned Docker execution, Python Shadow traces, and local reusable receipts. It is a separate operator-configured stdio MCP connection, not remote execution exposed by the website. It uses the identical workbench charter format, accepts no arbitrary command through MCP, and does not transmit artifacts to the hosted service. Historical external repository and isolation controls are exercised in the dedicated runner CI. Hosted authentication, multi-tenant isolated execution, database/service orchestration, and external evidence attestation remain unimplemented.
