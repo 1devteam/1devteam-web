@@ -65,3 +65,5 @@ the dashboard. Browser storage is not an authenticated private account or
 cross-device synchronization; preserve backups and do not enter secrets. The
 existing hosted MCP still provides only its four deterministic stateless tools,
 and the local Docker runner remains separately installed/operator-owned.
+
+The TGSE route is lazy-loaded. Its own gzip budget is 18 KiB; the pre-dashboard total for all other JS remains bounded at 216 KiB (previous exact CI 220 KiB total including a 4.63 kB TGSE route). Entry and largest-chunk budgets remain unchanged.
