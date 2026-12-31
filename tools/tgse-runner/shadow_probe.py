@@ -3,7 +3,9 @@
 In-process observation is not tamper-proof and does not certify a hostile target.
 No arguments, return values, locals, exception messages or environment are inspected.
 """
+import hashlib
 import json
+import linecache
 import os
 import runpy
 import sys
@@ -65,8 +67,10 @@ def trace_lines(frame, event, _arg):
             if len(lines) >= 4000:
                 counts["line_dropped"] += 1
             else:
+                statement = linecache.getline(path, frame.f_lineno).strip()
                 lines.append({"owner": path[len(ROOT):], "operation": frame.f_code.co_qualname,
-                              "line": frame.f_lineno, "event": event})
+                              "line": frame.f_lineno, "event": event,
+                              "statement_sha256": hashlib.sha256(statement.encode()).hexdigest()})
     return trace_lines
 
 def main():

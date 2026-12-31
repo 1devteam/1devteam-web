@@ -55,6 +55,8 @@ else:
         assert actual == [("pass", "pass"), ("fail", "pass")], actual
         assert all(r[side]["shadow_segments"] > 0 for r in result["results"] for side in ("baseline", "candidate"))
         assert result["results"][1]["first_observed_line_difference"] is not None
+        assert result["results"][1]["first_observed_line_difference"]["candidate"]["operation"] == "TimestampSigner.unsign"
+        assert result["results"][0]["first_observed_call_difference"] is None
 
 if __name__ == "__main__":
     main()

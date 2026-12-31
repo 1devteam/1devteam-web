@@ -1,6 +1,7 @@
 """MCP stdio bridge; operator authorizes exactly one immutable manifest path."""
 import argparse
 import asyncio
+import threading
 from pathlib import Path
 from typing import Any
 from mcp.server.fastmcp import FastMCP
@@ -10,7 +11,7 @@ def build_server(manifest):
     manifest = Path(manifest).resolve(strict=True)
     # Do not silently accept a changed approved configuration in a live session.
     approved = runner.config(manifest)[-1]
-    lock = asyncio.Lock()
+    lock = threading.Lock()
     server = FastMCP("TGSE local isolated runner", instructions=(
         "Use the hosted TGSE service for charter and static reconstruction. This local "
         "tool executes only an operator-configured manifest, whose witnesses, revisions "
@@ -31,9 +32,11 @@ def build_server(manifest):
     @server.tool(structured_output=True)
     async def tgse_run_pair() -> dict[str, Any]:
         """Run the configured paired simulation in fresh local Docker containers."""
-        async with lock:
-            # Execution is serialized. Approved path is not a client argument.
-            return await asyncio.to_thread(runner.run, checked(), approved)
+        def execute():
+            # Hold the real execution lock even if the awaiting MCP task cancels.
+            with lock:
+                return runner.run(checked(), approved)
+        return await asyncio.to_thread(execute)
 
     return server
 

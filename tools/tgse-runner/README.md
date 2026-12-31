@@ -22,7 +22,7 @@ actual execution. GRAFT+ and Shadow remain instruments, never runtime authority.
   execution guarantee; the Docker daemon itself requires local trust.
 - Saves actual exit codes, times, stdout/stderr with digests, metadata-only
   in-process Shadow Python call segments and selected line/exception events, and
-  the first observed call/line sequence difference. A difference is a diagnostic
+  the first observed call/line sequence difference. Line identity uses source-statement hashes, avoiding mere line-number shifts without disclosing code text. A difference is a diagnostic
   lead, not a causal proof. Output overflow, timeout, incomplete or missing
   Shadow, and runtime failures are visible holds rather than passes. No payload
   values are inspected by Shadow. Raw stdout/stderr may contain application

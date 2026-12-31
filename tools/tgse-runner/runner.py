@@ -1,12 +1,12 @@
 """Local, explicitly configured TGSE paired Python execution. No hosted executor."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import selectors
-import shutil
 import stat
 import subprocess
 import tarfile
@@ -170,7 +170,7 @@ def export_commit(repo, revision, target):
     # Docker unprivileged user can read source; no write bind or host credentials.
     target.chmod(0o755)
     for p in target.rglob("*"):
-        p.chmod(0o755 if p.is_dir() else 0o644)
+        p.chmod(0o755 if p.is_dir() or p.stat().st_mode & 0o111 else 0o644)
     return {"commit": revision, "tree": tree, "archive_sha256": digest(archive.read_bytes())}
 
 def docker_prefix(raw):
@@ -300,11 +300,14 @@ def run(path, approved_binding=None):
     run_id = "tgse-" + uuid.uuid4().hex
     out = output / run_id
     out.mkdir(mode=0o700)
-    report = {"schema": "1devteam.tgse.local-run.v1", "run": run_id, "engine": engine,
-              "image": raw["image"], "image_id": image_id, "operator_binding_sha256": binding, "shadow_probe_sha256": digest((HERE / "shadow_probe.py").read_bytes()),
+    probe_bytes = (HERE / "shadow_probe.py").read_bytes()
+    c = packet["charter"]
+    report = {"schema": "1devteam.tgse.local-run.v1", "run": run_id, "project": c["project"],
+              "started_at": datetime.now(timezone.utc).isoformat(), "engine": engine,
+              "image": raw["image"], "image_id": image_id, "operator_binding_sha256": binding, "shadow_probe_sha256": digest(probe_bytes),
               "scope": "isolated operator-configured Python witnesses, not hostile-code attestation",
               "authority": "none", "state": "running", "results": []}
-    c = packet["charter"]
+    write_json(out / "run.json", report)
     # Invalidate ALL imported results before execution; never claim prior passes.
     for s in c["scenarios"]:
         for side in ("baseline", "candidate"):
@@ -314,12 +317,13 @@ def run(path, approved_binding=None):
         with tempfile.TemporaryDirectory(prefix="tgse-run-") as temp:
             root = Path(temp)
             probe = root / "probe.py"
-            shutil.copyfile(HERE / "shadow_probe.py", probe)
+            probe.write_bytes(probe_bytes)
             probe.chmod(0o644)
             sources = {}
             for side in ("baseline", "candidate"):
                 sources[side] = export_commit(repo, c[side], root / side)
             report["sources"] = sources
+            write_json(out / "run.json", report)
             # Pin each witness's bytes once before the first execution.
             pinned = {}
             for ident, data in witnesses.items():
@@ -357,11 +361,13 @@ def run(path, approved_binding=None):
                     file = sdir / side / "shadow.json"
                     if not file.exists():
                         return []
-                    return [(x["owner"], x["operation"], x["line"], x["event"]) for x in load_json(file, LIMIT).get("lines", [])]
+                    return load_json(file, 2 * LIMIT).get("lines", [])
                 a, b = lines("baseline"), lines("candidate")
+                def identity(x):
+                    return None if x is None else (x["owner"], x["operation"], x["event"], x["statement_sha256"])
                 for i in range(max(len(a), len(b))):
                     x, y = (a[i] if i < len(a) else None), (b[i] if i < len(b) else None)
-                    if x != y:
+                    if identity(x) != identity(y):
                         row["first_observed_line_difference"] = {"index": i, "baseline": x, "candidate": y}
                         break
                 else:
@@ -369,6 +375,8 @@ def run(path, approved_binding=None):
     except Exception as e:
         report["state"] = "held"
         report["hold"] = type(e).__name__
+        report["hold_detail"] = str(e)[:1000]
+        report["completed_at"] = datetime.now(timezone.utc).isoformat()
         write_json(out / "run.json", report)
         raise
     finally:
@@ -376,6 +384,7 @@ def run(path, approved_binding=None):
         write_json(out / "packet.json", {"schema": packet["schema"], "charter": c,
                                          "evidenceStatus": "local execution receipts; not independently verified by hosted service"})
     report["state"] = "held" if any(row[side]["outcome"] == "unrun" for row in report["results"] for side in ("baseline", "candidate")) else "completed"
+    report["completed_at"] = datetime.now(timezone.utc).isoformat()
     write_json(out / "run.json", report)
     return {"run": run_id, "state": report["state"], "directory": str(out), "report": str(out / "run.json"),
             "packet": str(out / "packet.json"), "results": report["results"],
