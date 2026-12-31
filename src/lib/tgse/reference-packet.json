@@ -1,0 +1,35 @@
+{
+  "schema": "1devteam.tgse.workbench.v1",
+  "charter": {
+    "project": "Pallets ItsDangerous historical comparison",
+    "baseline": "1a9b8d1f9968eb248bda69f39d373a6330b692ba",
+    "candidate": "c30678d19e37011890e2374cca04f7789e101793",
+    "objective": "Reject future timestamps, preserve legitimate signatures",
+    "constraints": "Identical independent witnesses, no network or credentials, pinned source trees",
+    "structure": "src/itsdangerous/timed.py: TimestampSigner.unsign; public source history",
+    "residuals": "Historical focused behavior only, not project security certification",
+    "scenarios": [
+      {
+        "id": 1,
+        "kind": "positive",
+        "name": "Valid timestamp",
+        "expected": "Signature accepted",
+        "baseline": "pass",
+        "baselineEvidence": "local:tgse-e2a294f57d754e1b89b6160e13e096be/scenario-1/baseline/receipt.json#sha256=94a4a5e59c1264ee3fd690013cfda9d8455ce10107593ef5477048c41973bc43",
+        "candidate": "pass",
+        "candidateEvidence": "local:tgse-e2a294f57d754e1b89b6160e13e096be/scenario-1/candidate/receipt.json#sha256=201487b7714e9bae2ce62720a5dbe44b68d07be86b426fa21a98cce4315ad0b3"
+      },
+      {
+        "id": 2,
+        "kind": "failure",
+        "name": "Future timestamp",
+        "expected": "SignatureExpired",
+        "baseline": "fail",
+        "baselineEvidence": "local:tgse-e2a294f57d754e1b89b6160e13e096be/scenario-2/baseline/receipt.json#sha256=5c05951da4dd7f51874da232878ae3a375e22b3a3b8b045989a4c507f6f244aa",
+        "candidate": "pass",
+        "candidateEvidence": "local:tgse-e2a294f57d754e1b89b6160e13e096be/scenario-2/candidate/receipt.json#sha256=b404b4fc9c7823b4652d500c8fa1d7c5c53a0d60f40f3d792c66f75076019511"
+      }
+    ]
+  },
+  "evidenceStatus": "local execution receipts; not independently verified by hosted service"
+}

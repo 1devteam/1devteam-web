@@ -1,0 +1,120 @@
+{
+  "schema": "1devteam.tgse.local-run.v1",
+  "run": "tgse-e2a294f57d754e1b89b6160e13e096be",
+  "project": "Pallets ItsDangerous historical comparison",
+  "started_at": "2026-12-31T00:43:51.594369+00:00",
+  "engine": "29.4.2",
+  "image": "python@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+  "image_id": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+  "operator_binding_sha256": "d4580f8d76946666fd860e40d99c6eec05e4a518e5a69c88966460ca7ad7d63e",
+  "shadow_probe_sha256": "d7f1f545cc0781111a1f2a976192801431c1952af668b899dc72451ac21bd694",
+  "scope": "isolated operator-configured Python witnesses, not hostile-code attestation",
+  "authority": "none",
+  "state": "completed",
+  "results": [
+    {
+      "id": 1,
+      "witness_sha256": "449d18ff31578f68dab68e0da4adb0bc14ca2813a2d1eaadf87f33a5e4b0700f",
+      "baseline": {
+        "outcome": "pass",
+        "exit_code": 0,
+        "hold": null,
+        "elapsed_seconds": 0.411,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "27fe93a6e8fcc791613eedb8a75042d7486207b86d2ef54631e61421cccc69e2",
+        "shadow_complete": true,
+        "shadow_segments": 67
+      },
+      "candidate": {
+        "outcome": "pass",
+        "exit_code": 0,
+        "hold": null,
+        "elapsed_seconds": 0.385,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e730146de09fcfc72c535aaa8dfaabbccb471f150c7a5170bdbb83fc4af2dcda",
+        "shadow_complete": true,
+        "shadow_segments": 67
+      },
+      "first_observed_call_difference": null,
+      "first_observed_line_difference": {
+        "index": 377,
+        "baseline": {
+          "owner": "src/itsdangerous/timed.py",
+          "operation": "TimestampSigner.unsign",
+          "line": 107,
+          "event": "line",
+          "statement_sha256": "b6dbc9c2bd211464652e296822cfe177e533010975f5054f632593f3b28ba0b8"
+        },
+        "candidate": {
+          "owner": "src/itsdangerous/timed.py",
+          "operation": "TimestampSigner.unsign",
+          "line": 107,
+          "event": "line",
+          "statement_sha256": "fe3809677f40a6f0091ecbbcdbaec5f469bc3135c1e8ef5c38b15a50d6535f10"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "witness_sha256": "9464969106f9cd72b672d889bbee83cecbefdc0d790087ea0ca34cbe8aad7c84",
+      "baseline": {
+        "outcome": "fail",
+        "exit_code": 1,
+        "hold": null,
+        "elapsed_seconds": 0.381,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "0d82addc9e976a22c18779e1fbd7f4759e9312949a878e7da9705333dee837b4",
+        "shadow_complete": true,
+        "shadow_segments": 67
+      },
+      "candidate": {
+        "outcome": "pass",
+        "exit_code": 0,
+        "hold": null,
+        "elapsed_seconds": 0.381,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "9fd61ee3c2a6cdff3edf2892cd0e4a67adbbd3a84c9e05b63ab7c8a83cff089f",
+        "shadow_complete": true,
+        "shadow_segments": 71
+      },
+      "first_observed_call_difference": {
+        "index": 67,
+        "baseline": null,
+        "candidate": [
+          "src/itsdangerous/timed.py",
+          "TimestampSigner.timestamp_to_datetime"
+        ]
+      },
+      "first_observed_line_difference": {
+        "index": 377,
+        "baseline": {
+          "owner": "src/itsdangerous/timed.py",
+          "operation": "TimestampSigner.unsign",
+          "line": 107,
+          "event": "line",
+          "statement_sha256": "b6dbc9c2bd211464652e296822cfe177e533010975f5054f632593f3b28ba0b8"
+        },
+        "candidate": {
+          "owner": "src/itsdangerous/timed.py",
+          "operation": "TimestampSigner.unsign",
+          "line": 107,
+          "event": "line",
+          "statement_sha256": "fe3809677f40a6f0091ecbbcdbaec5f469bc3135c1e8ef5c38b15a50d6535f10"
+        }
+      }
+    }
+  ],
+  "sources": {
+    "baseline": {
+      "commit": "1a9b8d1f9968eb248bda69f39d373a6330b692ba",
+      "tree": "288fceb1735cf3154d363263954e08bfc87e220a",
+      "archive_sha256": "fa6267d202f87c9eba199bde7a4348855f9c7e3769fada30e0d9ce585fc89f84"
+    },
+    "candidate": {
+      "commit": "c30678d19e37011890e2374cca04f7789e101793",
+      "tree": "6b06abf80ebba42818eeeaaca9d9d59ecdf602f9",
+      "archive_sha256": "16051dd494d8d512384192553424937f78f74f28f0a2caa94cf5458a855eecb7"
+    }
+  },
+  "completed_at": "2026-12-31T00:43:53.208351+00:00"
+}

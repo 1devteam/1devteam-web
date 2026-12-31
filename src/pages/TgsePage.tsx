@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PageHero } from '@/components/shared/PageHero'
+import { TgseDashboard } from '@/components/tgse/TgseDashboard'
 import { Seo } from '@/components/shared/Seo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -30,6 +30,7 @@ const selectClass = 'min-h-11 w-full rounded-[var(--radius-sm)] border border-[v
 export function TgsePage() {
   const [charter,setCharter] = useState<Charter>(emptyCharter)
   const [message,setMessage] = useState('')
+  const [activeProjectId,setActiveProjectId] = useState<string|null>(null)
   const result = assess(charter)
   function updateScenario(id:number, update:Partial<Scenario>) { setCharter(c=>({...c,scenarios:c.scenarios.map(s=>s.id===id?changeScenario(s,update):s)})) }
   function download() {
@@ -47,14 +48,19 @@ export function TgsePage() {
     try {
       if (file.size > 3_000_000) throw new Error('Choose a TGSE packet smaller than 3 MB.')
       setCharter(readPacket(await file.text()))
+      setActiveProjectId(null)
       setMessage('Packet opened locally; comparison recalculated.')
     } catch (err) { setMessage(err instanceof Error?err.message:'Could not read project packet.') }
   }
   return <>
     <Seo title="TGSE Engineering Service" description="Trace-grounded engineering for difficult software changes. Use the TGSE workbench or request managed reconstruction, simulation and implementation from 1DevTeam." path="/tgse" />
-    <PageHero eyebrow="1DevTeam engineering service" title="Understand the system. Change it with evidence." description="Trace-Grounded Structural Engineering (TGSE): trace, simulate, reconcile and verify changes.">
-      <div className="flex flex-wrap gap-3"><Button asChild><a href="#workbench">Open TGSE workbench</a></Button><Button asChild variant="outline"><a href="#managed">Request managed work</a></Button></div>
-    </PageHero>
+    <section className="bg-white py-8 md:py-12"><div className="container-site">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">1DevTeam · Trace-Grounded Structural Engineering</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-5xl">TGSE Dashboard</h1>
+      <p className="mt-3 max-w-3xl text-[var(--text-muted)]">Manage engineering projects, compare real local run evidence, inspect structural and runtime observations, and prepare reversible changes.</p>
+      <div className="mt-5 flex flex-wrap gap-3"><Button asChild><a href="#dashboard">Open dashboard</a></Button><Button asChild variant="outline"><a href="#workbench">Open workbench</a></Button><Button asChild variant="outline"><a href="#managed">Request managed work</a></Button></div>
+    </div></section>
+    <TgseDashboard charter={charter} activeId={activeProjectId} onOpen={(c,id)=>{setCharter(c);setActiveProjectId(id)}} />
     <section className="section-pad"><div className="container-site">
       <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Engineering process</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-tight">From system to verified change</h2>
@@ -64,7 +70,7 @@ export function TgsePage() {
     </div></section>
     <section id="workbench" className="section-pad scroll-mt-20 border-t border-[var(--border)] bg-[var(--surface)]"><div className="container-site">
       <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">Self-service</p><h2 className="mt-2 text-3xl font-semibold tracking-tight">Build a qualification packet</h2>
-      <p className="mt-3 max-w-3xl text-[var(--text-muted)]">Compare your own runs. No execution, independent verification, uploads or automatic storage. Export before leaving; omit secrets.</p>
+      <p className="mt-3 max-w-3xl text-[var(--text-muted)]">Compare your own runs, then save the charter in the dashboard or export it. No hosted execution, independent verification or automatic uploads. Omit secrets.</p>
       <div className="mt-5 max-w-xl"><Label htmlFor="tgse-import">Open a project packet (JSON)</Label><Input id="tgse-import" className="mt-2" type="file" accept=".json,application/json" onChange={e=>{void importPacket(e.target.files?.[0]); e.target.value=''}} /></div>
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.40fr)]">
         <div className="space-y-6 min-w-0">
