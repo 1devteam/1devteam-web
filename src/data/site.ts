@@ -31,6 +31,7 @@ export const navLinks = [
   { label: 'Lab', href: '/lab' },
   { label: 'Work', href: '/work' },
   { label: 'Services', href: '/services' },
+  { label: 'R&D', href: '/research' },
   { label: 'Library', href: '/library' },
   { label: 'About', href: '/about' },
 ] as const

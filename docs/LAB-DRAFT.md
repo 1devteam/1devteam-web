@@ -5,11 +5,14 @@ This is a branch preview for owner review, not a production cutover.
 - Main public company site: succinct introduction, routes to work/services,
   and a distinct entrance to the Lab. Technical references stay reachable
   through Research/Library and preserved expandable homepage anchors.
-- Primary navigation: Lab, Work, Services, Library, About. Existing URLs,
+- Primary navigation: Lab, Work, Services, R&D, Library, About. Existing URLs,
   including /graft, /tgse, /tgse/mcp, /products/ajenda, /research,
   /method, and versioned Library routes remain intact.
 - Lab: public product directory, actual launch links, short descriptions,
   documentation links, and one sequence from structural map to TGSE evidence.
+  Distinct dark studio theme, cyan/violet tool identities and an illustrative
+  architecture graph (not a live graph or fabricated results). Research retains
+  its own page and primary navigation.
   No invented user account, billing, private tenant or remote runner service.
 - Library: existing versioned public file collection; the long GRAFT+ guide
   moves to its own reader and Markdown edition, retaining original boundaries.
