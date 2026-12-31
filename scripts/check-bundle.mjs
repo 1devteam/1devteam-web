@@ -25,6 +25,7 @@ const totalGzip = sizes.reduce((sum, item) => sum + item.gzip, 0)
 const tgsePage = sizes.filter(item => /^TgsePage-.*\.js$/.test(item.file))
 const tgseRoute = sizes.filter(item => /^(TgsePage|dashboard|workbench)-.*\.js$/.test(item.file))
 const labRoute = sizes.filter(item => /^LabPage-.*\.js$/.test(item.file))
+// Lab's route-local interactive 3D projection has a dedicated 8 KiB ceiling; no WebGL/3D dependency.
 const labGzip = labRoute.reduce((sum,item) => sum+item.gzip,0)
 const tgseGzip = tgseRoute.reduce((sum,item) => sum+item.gzip,0)
 const otherGzip = totalGzip - tgseGzip - labGzip
@@ -32,8 +33,8 @@ const largest = sizes[0]
 const limits = {
   entryGzip: 90 * 1024,
   largestChunkGzip: 120 * 1024,
-  totalGzip: 238 * 1024,
-  labRouteGzip: 4 * 1024,
+  totalGzip: 244 * 1024,
+  labRouteGzip: 8 * 1024,
   otherGzip: 216 * 1024,
   tgseRouteGzip: 18 * 1024,
 }

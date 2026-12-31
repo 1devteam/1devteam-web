@@ -10,9 +10,15 @@ This is a branch preview for owner review, not a production cutover.
   /method, and versioned Library routes remain intact.
 - Lab: public product directory, actual launch links, short descriptions,
   documentation links, and one sequence from structural map to TGSE evidence.
-  Distinct dark studio theme, cyan/violet tool identities and an illustrative
-  architecture graph (not a live graph or fabricated results). Research retains
-  its own page and primary navigation.
+  Shared dark studio theme for Lab, TGSE (including dashboard and workbench)
+  and GRAFT+ (including active reconstruction); cyan/violet tool identities
+  and lime accent. The introductory graph projects actual 3D coordinates,
+  supports pointer rotation, accessible rotation controls, and mechanism
+  inspection. It is an illustrative reciprocal contract example, not telemetry.
+  Desktop sidebar and compact mobile navigation select real TGSE workspace
+  views without discarding unsaved charter state. Existing deep links remain
+  compatible, including the GRAFT+ handoff and browser reload. Public R&D
+  and Library keep their own pages and primary navigation.
   No invented user account, billing, private tenant or remote runner service.
 - Library: existing versioned public file collection; the long GRAFT+ guide
   moves to its own reader and Markdown edition, retaining original boundaries.

@@ -6,6 +6,8 @@ export function ScrollToTop() {
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    // TGSE hashes select distinct workspace views rather than scroll buttons.
+    if (pathname === '/tgse') { window.scrollTo({top:0,behavior:'instant'}); return }
     if (hash) {
       const id = hash.replace(/^#/, '')
       const el = id ? document.getElementById(id) : null

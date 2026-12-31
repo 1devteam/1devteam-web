@@ -50,6 +50,7 @@
 @layer base {
   :root {
     --bg: #f8fafc;
+    --field-bg: #ffffff;
     --surface: #e8eef5;
     --surface-strong: #dce5ef;
     --text: #0a1120;
@@ -167,3 +168,60 @@
     cursor: pointer;
   }
 }
+
+/* Lab is an independent visual workspace. Public company/Library pages keep
+   the original light palette; all Lab consumers share these scoped tokens. */
+.lab-theme,
+.lab-theme .graft-workbench {
+  --bg: #080e20;
+  --field-bg: #0b1428;
+  --surface: #101932;
+  --surface-strong: #1a2746;
+  --text: #f4f7fb;
+  --text-muted: #d3dded;
+  --text-subtle: #abbdd5;
+  --border: #344466;
+  --border-control: #7185a8;
+  --brand: #bef264;
+  --brand-bright: #bef264;
+  --brand-text: #bef264;
+  --brand-action: #bef264;
+  --brand-hover: #d9f99d;
+  --brand-ink: #102008;
+  --accent: #67e8f9;
+  --success: #bef264;
+  --warning: #fcd34d;
+  --danger: #fca5a5;
+  --navy-950: #080e20;
+  --navy-900: #101932;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-border: var(--border);
+  --color-border-control: var(--border-control);
+  --color-brand: var(--brand);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-fg: var(--text);
+  --color-elevated: var(--surface-strong);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-accent: #67e8f9;
+  --color-accent-fg: #08252f;
+  --color-ok: #bef264;
+  --color-warn: #fcd34d;
+  --color-bad: #fca5a5;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+.lab-theme [hidden] { display: none !important; }
+.lab-theme main { background: var(--bg); }
+.lab-theme main input, .lab-theme main select, .lab-theme main textarea {
+  color-scheme: dark;
+}
+.lab-theme :focus-visible { outline-color: #bef264; }

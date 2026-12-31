@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { TgseView } from '@/lib/tgse/views'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,7 +12,7 @@ import referencePacket from '@/lib/tgse/reference-packet.json'
 const reference = readRun(JSON.stringify(referenceRaw))
 const referenceCharter = readPacket(JSON.stringify(referencePacket))
 const referenceSummary = summarize(reference)
-const panel = 'min-w-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-white p-5 md:p-6'
+const panel = 'min-w-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-strong)] p-5 md:p-6'
 const subtext = 'text-sm text-[var(--text-muted)]'
 const heading = 'text-lg font-semibold tracking-tight'
 const formatDate = (s:string|null)=>s ? new Date(s).toISOString().replace('T',' ').slice(0,16)+' UTC' : 'Not recorded'
@@ -27,7 +28,7 @@ function Metric({label,value,detail}:{label:string,value:string|number,detail:st
 function SideResult({label,side}:{label:string,side?:Side}) {
   return <div className="min-w-0 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-3">
     <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">{label}</p>
-    <p className={`mt-1 font-semibold ${side?.outcome==='pass'?'text-green-800':side?.outcome==='fail'?'text-red-800':'text-[var(--text)]'}`}>{side ? side.outcome==='unrun'?'Held / not run':side.outcome.toUpperCase():'Missing observation'}</p>
+    <p className={`mt-1 font-semibold ${side?.outcome==='pass'?'text-[var(--success)]':side?.outcome==='fail'?'text-[var(--danger)]':'text-[var(--text)]'}`}>{side ? side.outcome==='unrun'?'Held / not run':side.outcome.toUpperCase():'Missing observation'}</p>
     {side&&<p className="mt-1 break-words text-xs text-[var(--text-muted)]">Exit {side.exit_code} · {side.elapsed_seconds.toFixed(3)}s · Shadow {side.shadow_complete?'complete':'incomplete'} ({side.shadow_segments} segments){side.hold?` · ${side.hold}`:''}</p>}
   </div>
 }
@@ -41,7 +42,7 @@ function RunDetail({run,charter}:{run:Run,charter?:Charter}) {
       <span>Engine Docker {run.engine}</span><span>Started {formatDate(run.started_at)}</span>
       <span className="sm:col-span-2 break-all">Run ID: {run.run}</span>
     </div>
-    {run.hold&&<p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">Run held: {run.hold}</p>}
+    {run.hold&&<p className="rounded border border-[var(--warning)] bg-[var(--surface-strong)] p-3 text-sm text-[var(--warning)]">Run held: {run.hold}</p>}
     {run.results.map(row=><div key={row.id} className="rounded-[var(--radius-sm)] border border-[var(--border)] p-3">
       <p className="font-semibold text-sm">{charter?.scenarios.find(s=>s.id===row.id)?.name||`Scenario ${row.id}`}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2"><SideResult label="Baseline" side={row.baseline}/><SideResult label="Candidate" side={row.candidate}/></div>
@@ -50,7 +51,7 @@ function RunDetail({run,charter}:{run:Run,charter?:Charter}) {
   </div>
 }
 
-export function TgseDashboard({charter,activeId,onOpen}:{charter:Charter,activeId:string|null,onOpen:(charter:Charter,id:string|null)=>void}) {
+export function TgseDashboard({charter,activeId,onOpen,onEdit,view}:{charter:Charter,activeId:string|null,onOpen:(charter:Charter,id:string|null)=>void,onEdit:()=>void,view:TgseView}) {
   const [workspace,setWorkspace]=useState<Workspace>(emptyWorkspace)
   const ref=useRef(workspace)
   const invalidBackup=useRef<string|null>(null)
@@ -102,7 +103,7 @@ export function TgseDashboard({charter,activeId,onOpen}:{charter:Charter,activeI
   function openProject(p:Charter,id:string|null) {
     if(dirty&&!window.confirm('Open another project? Unsaved changes in the current charter will be replaced.')) return
     onOpen(p,id);setMessage(id?'Saved project opened.':'New project opened.')
-    document.getElementById('workbench')?.scrollIntoView({block:'start'})
+    onEdit()
   }
   async function importRun(files:FileList|null) {
     if(!files?.length) return
@@ -148,28 +149,28 @@ export function TgseDashboard({charter,activeId,onOpen}:{charter:Charter,activeI
     } catch(err){setMessage(err instanceof Error?err.message:'Could not restore the workspace.')}
   }
   const failures=workspace.runs.reduce((n,r)=>n+summarize(r.report).candidateFailures,0)
-  return <section id="dashboard" className="border-y border-[var(--border)] bg-[var(--surface)] py-8 md:py-12"><div className="container-site space-y-6">
+  return <section id="dashboard" hidden={!["dashboard","tgse-projects","tgse-runs","tgse-graft"].includes(view)} className="border-y border-[var(--border)] bg-[var(--surface)] py-8 md:py-12"><div className="container-site space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">TGSE workspace</p><h2 className="mt-1 text-2xl font-semibold tracking-tight">Overview</h2></div>
-      <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2 text-sm font-medium"><a className="underline" href="#tgse-projects">Projects</a><a className="underline" href="#tgse-runs">Runs</a><a className="underline" href="#tgse-graft">GRAFT+</a><a className="underline" href="#workbench">Workbench</a></nav>
+      <div><p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">TGSE workspace</p><h2 className="mt-1 text-2xl font-semibold tracking-tight">{view==="tgse-projects"?"Projects":view==="tgse-runs"?"Simulation runs":view==="tgse-graft"?"Structural evidence":"Overview"}</h2></div>
+
     </div>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div hidden={view!=="dashboard"} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="MCP connection" value={service.state==='online'?'Online':service.state==='checking'?'Checking':'Unavailable'} detail={service.state==='online'?`${service.tools.length} hosted tools discovered`:'Live discovery from this browser'}/>
       <Metric label="Saved projects" value={workspace.projects.length} detail="Stored on this browser only"/>
       <Metric label="Imported runs" value={workspace.runs.length} detail="Local runner manifests, not sample runs"/>
       <Metric label="Candidate failures" value={failures} detail="Across imported observations"/>
     </div>
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <div id="tgse-projects" className={panel}>
+    <div hidden={view!=="dashboard"&&view!=="tgse-projects"} className="grid gap-5">
+      <div id="tgse-projects" hidden={view!=="tgse-projects"} className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={heading}>Projects</h3><Button type="button" size="sm" variant="outline" onClick={()=>openProject(emptyCharter(),null)}>New project</Button></div>
         <p className={`mt-2 ${subtext}`}>Edit and export the charter in the workbench. Save it here to reopen it later.</p>
         <div className="mt-4 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-3">
           <p className="text-xs font-medium uppercase text-[var(--text-muted)]">Current workbench</p><p className="mt-1 break-words font-semibold">{charter.project||'Untitled project'}</p><p className="text-xs text-[var(--text-muted)]">{dirty?'Unsaved changes':activeId?'Saved':'Not saved'}</p>
-          <div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" disabled={!ready||!charter.project.trim()} onClick={saveProject}>Save current project</Button><Button asChild size="sm" variant="outline"><a href="#workbench">Edit charter</a></Button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" disabled={!ready||!charter.project.trim()} onClick={saveProject}>Save current project</Button><Button asChild size="sm" variant="outline"><Link to="/tgse#workbench">Edit charter</Link></Button></div>
         </div>
         {!workspace.projects.length?<p className={`mt-4 ${subtext}`}>No saved projects. Start with a real project or import a runner packet.</p>:<ul className="mt-4 divide-y divide-[var(--border)]">{workspace.projects.map(p=><li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div className="min-w-0 grow"><p className="break-words font-medium">{p.charter.project}</p><p className="break-all text-xs text-[var(--text-muted)]">{short(p.charter.baseline)} → {short(p.charter.candidate)} · {assess(p.charter).comparable}/{p.charter.scenarios.length} paired</p></div><div className="flex gap-1"><Button type="button" variant="outline" size="sm" onClick={()=>openProject(p.charter,p.id)}>Open<span className="sr-only"> {p.charter.project}</span></Button><Button type="button" variant="ghost" size="sm" onClick={()=>{if(window.confirm('Remove this saved project from this browser?'))try{commit({...ref.current,projects:ref.current.projects.filter(x=>x.id!==p.id)});if(activeId===p.id)onOpen(charter,null);setMessage('Saved project removed.')}catch(e){setMessage(String(e))}}}>Remove<span className="sr-only"> {p.charter.project}</span></Button></div></li>)}</ul>}
       </div>
-      <div className={panel}>
+      <div hidden={view!=="dashboard"} className={panel}>
         <h3 className={heading}>Connected mechanisms</h3>
         <p className={`mt-2 ${subtext}`}>Public service and operator-owned execution remain separate.</p>
         <ul className="mt-4 divide-y divide-[var(--border)] text-sm">
@@ -180,19 +181,19 @@ export function TgseDashboard({charter,activeId,onOpen}:{charter:Charter,activeI
         <div className="mt-3 rounded-[var(--radius-sm)] bg-[var(--surface)] p-3"><p className="text-xs font-medium text-[var(--text-muted)]">Connect Codex to the public service</p><code className="mt-1 block break-all text-xs">codex mcp add tgse --url https://1devteam.com/tgse/mcp</code></div>
       </div>
     </div>
-    <section id="tgse-runs" className={panel}>
+    <section id="tgse-runs" hidden={view!=="tgse-runs"} className={panel}>
       <h3 className={heading}>Simulation runs</h3><p className={`mt-2 ${subtext}`}>Import actual runner output from your evidence folder. Pair run.json with packet.json to preserve the project and reported results. Files stay here; no code is executed on the website.</p>
       <div className="mt-4 max-w-xl"><Label htmlFor="tgse-run-import">Import run.json + optional packet.json</Label><Input id="tgse-run-import" type="file" accept=".json,application/json" multiple className="mt-2" disabled={!ready} onChange={e=>{void importRun(e.target.files);e.target.value=''}}/></div>
       {!workspace.runs.length?<p className={`mt-5 ${subtext}`}>No imported runs. The reference qualification below is separate from your workspace.</p>:<div className="mt-5 space-y-3">{workspace.runs.map(entry=>{const r=entry.report,m=summarize(r);return <article key={r.run} className="rounded-[var(--radius-sm)] border border-[var(--border)] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-semibold">{r.project||'Unnamed runner project'}</p><p className="text-xs text-[var(--text-muted)]">{r.state} · {m.pairs} paired · {m.improvements} improved · {formatDate(r.completed_at||r.started_at)}</p><p className="mt-1 text-xs text-[var(--text-muted)]">Browser-imported evidence, not independently authenticated</p></div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" type="button" aria-expanded={expanded===r.run} onClick={()=>setExpanded(expanded===r.run?null:r.run)}>{expanded===r.run?'Hide details':'View evidence'}<span className="sr-only"> {r.run}</span></Button><Button size="sm" variant="ghost" type="button" onClick={()=>{if(window.confirm('Remove saved run evidence from this browser?'))try{commit({...ref.current,runs:ref.current.runs.filter(x=>x.report.run!==r.run)});setMessage('Local run removed.')}catch(e){setMessage(String(e))}}}>Remove<span className="sr-only"> {r.run}</span></Button></div></div>{expanded===r.run&&<div className="mt-4"><RunDetail run={r} charter={workspace.projects.find(p=>{try{bindRun(r,p.charter);return true}catch{return false}})?.charter}/><p className="mt-3 break-all text-xs text-[var(--text-muted)]">Imported file SHA-256: {entry.digest}</p></div>}</article>})}</div>}
     </section>
-    <div className="grid gap-5 lg:grid-cols-2">
-      <section id="tgse-graft" className={panel}><h3 className={heading}>Structural evidence</h3><p className={`mt-2 ${subtext}`}>Use GRAFT+ for source reconstruction. Import its JSON evidence pack or MCP result to retain a graph summary, not source contents.</p><div className="mt-4"><Label htmlFor="tgse-graft-import">Import GRAFT+ result JSON</Label><Input id="tgse-graft-import" className="mt-2" type="file" accept=".json,application/json" disabled={!ready} onChange={e=>{void importGraft(e.target.files?.[0]);e.target.value=''}}/></div>
+    <div hidden={view!=="tgse-graft"&&view!=="tgse-projects"} className="grid gap-5">
+      <section id="tgse-graft" hidden={view!=="tgse-graft"} className={panel}><h3 className={heading}>Structural evidence</h3><p className={`mt-2 ${subtext}`}>Use GRAFT+ for source reconstruction. Import its JSON evidence pack or MCP result to retain a graph summary, not source contents.</p><div className="mt-4"><Label htmlFor="tgse-graft-import">Import GRAFT+ result JSON</Label><Input id="tgse-graft-import" className="mt-2" type="file" accept=".json,application/json" disabled={!ready} onChange={e=>{void importGraft(e.target.files?.[0]);e.target.value=''}}/></div>
         {!workspace.grafts.length?<p className={`mt-3 ${subtext}`}>No imported structural evidence.</p>:<ul className="mt-4 divide-y divide-[var(--border)]">{workspace.grafts.map(g=><li className="py-3" key={g.digest}><p className="break-words font-medium">{g.project}</p><p className={subtext}>{g.nodes} nodes · {g.edges} edges · instrument integrity only</p><p className="break-all text-xs text-[var(--text-muted)]">{g.revision}</p><Button type="button" size="sm" variant="ghost" onClick={()=>{if(window.confirm('Remove this structural summary from this browser?'))try{commit({...ref.current,grafts:ref.current.grafts.filter(x=>x.digest!==g.digest)});setMessage('Summary removed.')}catch(e){setMessage(String(e))}}}>Remove<span className="sr-only"> {g.project}</span></Button></li>)}</ul>}
       </section>
-      <section className={panel}><h3 className={heading}>Workspace storage</h3><p className={`mt-2 ${subtext}`}>Your saved projects, imported run summaries and graph summaries stay in this browser. They're not synced to an account or uploaded. Export a backup before clearing site data or switching computers. Do not store credentials here.</p><Button type="button" className="mt-4" variant="outline" disabled={!ready} onClick={()=>{downloadJson('tgse-workspace.json',invalidBackup.current??workspaceJson(ref.current));setMessage('Workspace backup downloaded.')}}>Export workspace backup</Button><div className="mt-4"><Label htmlFor="tgse-workspace-restore">Restore workspace backup (replaces local workspace)</Label><Input id="tgse-workspace-restore" className="mt-2" type="file" accept=".json,application/json" disabled={!ready} onChange={e=>{void restore(e.target.files?.[0]);e.target.value=''}} /></div></section>
+      <section hidden={view!=="tgse-projects"} className={panel}><h3 className={heading}>Workspace storage</h3><p className={`mt-2 ${subtext}`}>Your saved projects, imported run summaries and graph summaries stay in this browser. They're not synced to an account or uploaded. Export a backup before clearing site data or switching computers. Do not store credentials here.</p><Button type="button" className="mt-4" variant="outline" disabled={!ready} onClick={()=>{downloadJson('tgse-workspace.json',invalidBackup.current??workspaceJson(ref.current));setMessage('Workspace backup downloaded.')}}>Export workspace backup</Button><div className="mt-4"><Label htmlFor="tgse-workspace-restore">Restore workspace backup (replaces local workspace)</Label><Input id="tgse-workspace-restore" className="mt-2" type="file" accept=".json,application/json" disabled={!ready} onChange={e=>{void restore(e.target.files?.[0]);e.target.value=''}} /></div></section>
     </div>
     <p className="min-h-5 break-words text-sm" role="status" aria-live="polite">{message}</p>
-    <section className={panel}>
+    <section hidden={view!=="dashboard"} className={panel}>
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">Public reference qualification · not your project data</p><h3 className="mt-1 text-xl font-semibold">ItsDangerous historical comparison</h3><p className={`mt-2 ${subtext}`}>Actual GitHub CI run: {formatDate(reference.completed_at)}. Two pinned revisions, independent witnesses, real Docker and Shadow evidence.</p></div><Button asChild variant="outline" size="sm"><a href="https://github.com/1devteam/1devteam-web/actions/runs/52872776092">Inspect CI evidence</a></Button></div>
       <p className="mt-3 font-medium text-sm">{referenceSummary.improvements} improvement · {referenceSummary.regressions} regressions · {referenceSummary.segments} Shadow segments</p>
       <details className="mt-4"><summary className="cursor-pointer font-medium text-sm">View qualified reference evidence</summary><div className="mt-4"><RunDetail run={reference} charter={referenceCharter}/><p className="mt-4 text-sm text-[var(--text-muted)]">GRAFT+ separately reconstructed four public source files for each revision: 22 nodes and 33 edges each; instrument integrity passed. This is focused historical evidence, not whole-repository or production certification.</p></div></details>

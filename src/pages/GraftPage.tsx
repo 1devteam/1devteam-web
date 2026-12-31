@@ -29,7 +29,7 @@ export function GraftPage({ seoPath = "/graft" }: { seoPath?: string }) {
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">Lab / G.R.A.F.T.+ · v{GRAFT_EMBEDDED_SCHEMA_VERSION}</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Reconstruct a repository.</h1>
         <p className="mt-3 max-w-3xl text-[var(--text-muted)]">Map source structure, contracts and dependency evidence at a pinned revision. GRAFT+ produces a fact pack; it does not authorize changes.</p>
-        <div className="mt-5 flex flex-wrap gap-3"><Button asChild><a href="#reconstruct">Paste a repository</a></Button><Button asChild variant="outline"><Link to="/lab">Back to Lab</Link></Button><Button asChild variant="outline"><Link to="/library/graft-plus/v1">Full guide</Link></Button></div>
+        <div className="mt-5 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/library/graft-plus/v1">Full guide</Link></Button></div>
       </div></section>
 
       <GraftReconstruct />
