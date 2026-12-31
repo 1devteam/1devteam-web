@@ -129,7 +129,7 @@ export function CopyTrail({ project }: { project: Project }) {
     if (next) { triggerDownload(next); setOpen(true); }
   }
 
-  async function useInTgse() {
+  async function handoffToTgse() {
     const next = await materialize();
     if (!next) return;
     try {
@@ -158,7 +158,7 @@ export function CopyTrail({ project }: { project: Project }) {
         >
           {building ? "Building pack…" : "Download pack"}
         </button>
-        <button type="button" onClick={() => void useInTgse()} disabled={building} className="min-h-11 rounded-full border border-border px-4 text-sm font-medium disabled:opacity-60">Use in TGSE</button>
+        <button type="button" onClick={() => void handoffToTgse()} disabled={building} className="min-h-11 rounded-full border border-border px-4 text-sm font-medium disabled:opacity-60">Use in TGSE</button>
         {error ? <span className="max-w-xs text-right text-xs text-bad">{error}</span> : null}
       </div>
       {open && archive ? (
