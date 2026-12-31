@@ -45,3 +45,25 @@ For other compatible MCP clients, configure the same Streamable HTTP URL (no aut
 ## Local runner release
 
 The separately installed [TGSE local paired Python runner](../tools/tgse-runner/README.md) provides actual digest-pinned Docker execution, Python Shadow traces, and local reusable receipts. It is a separate operator-configured stdio MCP connection, not remote execution exposed by the website. It uses the identical workbench charter format, accepts no arbitrary command through MCP, and does not transmit artifacts to the hosted service. Historical external repository and isolation controls are exercised in the dedicated runner CI. Hosted authentication, multi-tenant isolated execution, database/service orchestration, and external evidence attestation remain unimplemented.
+
+## TGSE website dashboard
+
+The dashboard is at `/tgse` on the existing website. Hosted MCP discovery is
+checked live from the browser. The browser-owned workspace saves project
+charters, imported local-run reports and GRAFT+ graph summaries, with portable
+JSON backup and restore. Import `run.json` and optionally its matching
+`packet.json`: project/revision/scenario/outcome/receipt references must agree.
+Run comparisons derive from the reported sides, not imported verdict text.
+Shadow completeness, durations, outcome and first observed statement difference
+are visible. The public historical reference is sourced from exact qualified
+GitHub CI artifact 18291726166 (SHA256
+f770993d807a2cbf72b3bf5bc8913a4c90e3fd7b25908f4223453d7d67235680);
+it is kept separate from a visitor's real workspace.
+
+No browser project data, run artifacts or structural evidence are uploaded by
+the dashboard. Browser storage is not an authenticated private account or
+cross-device synchronization; preserve backups and do not enter secrets. The
+existing hosted MCP still provides only its four deterministic stateless tools,
+and the local Docker runner remains separately installed/operator-owned.
+
+The TGSE route is lazy-loaded. Its own gzip budget is 18 KiB; the pre-dashboard total for all other JS remains bounded at 216 KiB (previous exact CI 220 KiB total including a 4.63 kB TGSE route). Entry and largest-chunk budgets remain unchanged.

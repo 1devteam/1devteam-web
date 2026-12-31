@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { handleTgseMcp } from '../src/lib/tgse/mcp.ts'
 
 const manifest = JSON.parse(await readFile('shared/route-manifest.json', 'utf8'))
 const library = JSON.parse(await readFile('shared/library-documents.json', 'utf8'))
@@ -50,6 +51,12 @@ try {
   ]) {
     const context = await browser.newContext({ viewport })
     const page = await context.newPage()
+    // Vite preview does not execute Pages Functions. Route only this endpoint to
+    // the actual service implementation (not a mock discovery response).
+    await page.route('**/tgse/mcp', async route => {
+      const response=await handleTgseMcp(new Request('https://1devteam.com/tgse/mcp',{method:'POST',headers:{'content-type':'application/json','accept':'application/json, text/event-stream'},body:route.request().postData()}))
+      await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()})
+    })
     let runtimeErrors = []
 
     page.on('pageerror', (error) => runtimeErrors.push(error.message))
@@ -132,6 +139,8 @@ try {
           failures.push(`${viewport.name} ${route.path}: axe violations: ${summary}`)
         }
         if (route.path === '/tgse') {
+          await page.getByText('4 hosted tools discovered', {exact:true}).waitFor()
+          if (!await page.getByRole('heading',{name:'TGSE Dashboard'}).isVisible()) throw new Error('TGSE dashboard not visible')
           if (!await page.getByText('Review incomplete', { exact: true }).isVisible()) throw new Error('empty charter unexpectedly ready')
           for (const [id, value] of Object.entries({ project: 'Browser control', baseline: 'base123', candidate: 'cand456', objective: 'restore behavior', constraints: 'no writes', structure: 'source map reference' })) {
             await page.locator(`#tgse-${id}`).fill(value)
@@ -151,9 +160,33 @@ try {
           const packet = JSON.parse(await readFile(await download.path(), 'utf8'))
           if (packet.comparison.improvements !== 2 || packet.evidenceStatus !== 'operator-reported; not independently verified') throw new Error('incorrect downloaded comparison')
           await page.locator('#tgse-candidate').fill('different revision')
+          await page.getByText('4 hosted tools discovered', {exact:true}).waitFor()
+          if (!await page.getByRole('heading',{name:'TGSE Dashboard'}).isVisible()) throw new Error('TGSE dashboard not visible')
           if (!await page.getByText('Review incomplete', { exact: true }).isVisible()) throw new Error('stale comparison retained')
           await page.locator('#tgse-import').setInputFiles({name:'packet.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))})
           await page.getByText('Ready for engineering review', { exact: true }).waitFor()
+          await page.getByRole('button',{name:'Save current project'}).click()
+          await page.getByText('Project saved in this browser.',{exact:true}).waitFor()
+          const runRaw=await readFile('src/lib/tgse/reference-run.json')
+          const packetRaw=await readFile('src/lib/tgse/reference-packet.json')
+          await page.locator('#tgse-run-import').setInputFiles([
+            {name:'run.json',mimeType:'application/json',buffer:runRaw},
+            {name:'packet.json',mimeType:'application/json',buffer:packetRaw}
+          ])
+          await page.getByText('Run and matching project packet saved locally.',{exact:true}).waitFor()
+          await page.locator('#tgse-runs').getByText('Pallets ItsDangerous historical comparison',{exact:true}).waitFor()
+          if (!await page.locator('#tgse-runs').getByText('First observed statement difference',{exact:true}).first().isVisible()) throw new Error('Shadow divergence missing from actual run import')
+          const graftResponse=await handleTgseMcp(new Request('https://1devteam.com/tgse/mcp',{method:'POST',headers:{'content-type':'application/json','accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'graft_reconstruct_sources',arguments:{project:'Browser structural control',declared_revision:'test revision',files:[{path:'a.py',content:'def calculate():\n    return 42\n'}]}}})}))
+          await page.locator('#tgse-graft-import').setInputFiles({name:'graft.json',mimeType:'application/json',buffer:Buffer.from(await graftResponse.text())})
+          await page.getByText('GRAFT evidence summary saved locally.',{exact:true}).waitFor()
+          await page.reload({waitUntil:'domcontentloaded'})
+          await page.locator('#tgse-projects').getByRole('button',{name:'Open Browser control'}).waitFor()
+          await page.locator('#tgse-runs').getByText('Pallets ItsDangerous historical comparison',{exact:true}).waitFor()
+          await page.locator('#tgse-graft').getByRole('button',{name:'Remove Browser structural control'}).waitFor()
+          await page.getByRole('button',{name:'Open Browser control'}).click()
+          await page.getByText('Ready for engineering review',{exact:true}).waitFor()
+          // Explicitly test responsive layout after loading real evidence.
+          if(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)>1) throw new Error('Dashboard evidence causes horizontal overflow')
           if (new URL(await page.getByRole('link', {name:'Request a TGSE engagement'}).getAttribute('href')).pathname !== 'hello@1devteam.com') throw new Error('managed intake destination changed')
         }
 

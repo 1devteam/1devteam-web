@@ -20,20 +20,31 @@ const entry = sizes.find((item) => item.file === entryMatch[1])
 if (!entry) throw new Error(`Entry bundle ${entryMatch[1]} was not found in dist/assets`)
 
 const totalGzip = sizes.reduce((sum, item) => sum + item.gzip, 0)
+// TGSE is an independently lazy-loaded operational dashboard. Reserve its own
+// budget; keep all other route assets at the pre-dashboard measured ceiling.
+const tgseRoute = sizes.filter(item => /^TgsePage-.*\.js$/.test(item.file))
+const tgseGzip = tgseRoute.reduce((sum,item) => sum+item.gzip,0)
+const otherGzip = totalGzip - tgseGzip
 const largest = sizes[0]
 const limits = {
   entryGzip: 90 * 1024,
   largestChunkGzip: 120 * 1024,
-  totalGzip: 220 * 1024,
+  totalGzip: 234 * 1024,
+  otherGzip: 216 * 1024,
+  tgseRouteGzip: 18 * 1024,
 }
 
 const failures = []
+if (tgseRoute.length !== 1) failures.push("Expected one independently lazy TGSE route chunk")
+if (otherGzip > limits.otherGzip) failures.push(`non-TGSE gzip ${otherGzip} exceeds ${limits.otherGzip}`)
+if (tgseGzip > limits.tgseRouteGzip) failures.push(`TGSE route gzip ${tgseGzip} exceeds ${limits.tgseRouteGzip}`)
 if (entry.gzip > limits.entryGzip) failures.push(`entry gzip ${entry.gzip} exceeds ${limits.entryGzip}`)
 if (largest.gzip > limits.largestChunkGzip) failures.push(`largest chunk ${largest.file} gzip ${largest.gzip} exceeds ${limits.largestChunkGzip}`)
 if (totalGzip > limits.totalGzip) failures.push(`total JS gzip ${totalGzip} exceeds ${limits.totalGzip}`)
 
 console.log(`Entry JS: ${(entry.gzip / 1024).toFixed(1)} KiB gzip (${entry.file})`)
 console.log(`Largest JS chunk: ${(largest.gzip / 1024).toFixed(1)} KiB gzip (${largest.file})`)
+console.log(`TGSE route JS: ${(tgseGzip / 1024).toFixed(1)} KiB gzip; all other JS: ${(otherGzip / 1024).toFixed(1)} KiB gzip`)
 console.log(`Total JS: ${(totalGzip / 1024).toFixed(1)} KiB gzip across ${sizes.length} chunks`)
 
 if (failures.length) {
