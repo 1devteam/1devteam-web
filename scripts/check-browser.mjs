@@ -195,6 +195,43 @@ try {
       }
     }
 
+    // Controlled pinned source-provider fixture; actual browser indexing, canonical
+    // GRAFT+ archive worker and cross-tool handoff are exercised, not mocked.
+    try {
+      const repo = 'lab-control/sample'
+      const pinned = 'a'.repeat(40), tree = 'b'.repeat(40)
+      const source='def lab_handoff_unique():\n    return 127\n'
+      await page.route('https://api.github.com/repos/lab-control/sample**',async route=>{
+        const url=new URL(route.request().url())
+        let body
+        if(url.pathname.endsWith('/commits/'+pinned)) body={sha:pinned,commit:{tree:{sha:tree}}}
+        else if(url.pathname.endsWith('/git/trees/'+tree)) body={sha:tree,truncated:false,tree:[{path:'app.py',type:'blob',sha:'c'.repeat(40),size:source.length}]}
+        else if(url.pathname.endsWith('/commits')) body=[]
+        else if(url.pathname.endsWith('/'+repo)) body={name:'sample',full_name:repo,description:'Controlled lab fixture',default_branch:'main',private:false,html_url:'https://github.com/'+repo}
+        else throw new Error('unexpected controlled repository request '+url.pathname)
+        await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)})
+      })
+      await page.route('https://raw.githubusercontent.com/lab-control/sample/**',route=>route.fulfill({status:200,contentType:'text/plain',headers:{'access-control-allow-origin':'*'},body:source}))
+      await page.goto(origin+'/lab',{waitUntil:'domcontentloaded'})
+      await page.getByRole('heading',{name:'The Lab.'}).waitFor()
+      await page.getByRole('link',{name:'Open GRAFT+'}).click()
+      await page.getByLabel('Paste owner/repo').fill('https://github.com/'+repo+'/tree/'+pinned)
+      await page.getByRole('button',{name:'Reconstruct',exact:true}).click()
+      await page.getByRole('button',{name:'Use in TGSE',exact:true}).waitFor({timeout:15000})
+      await page.getByRole('button',{name:'Use in TGSE',exact:true}).click()
+      await page.waitForURL('**/tgse#tgse-graft',{timeout:15000})
+      const structural=page.locator('#tgse-graft')
+      await structural.getByRole('button',{name:'Remove https://github.com/'+repo}).waitFor()
+      await structural.getByText(pinned,{exact:true}).waitFor()
+      await page.reload({waitUntil:'domcontentloaded'})
+      await structural.getByRole('button',{name:'Remove https://github.com/'+repo}).waitFor()
+      await page.locator('#tgse-projects').getByRole('button',{name:'Open Browser control'}).waitFor()
+      const retained=await page.evaluate(()=>localStorage.getItem('1devteam.tgse.dashboard.v1'))
+      const saved=JSON.parse(retained)
+      if(!saved.grafts.some(g=>g.revision===pinned&&g.nodes>0&&g.scope==='instrument-integrity-only')||retained.includes('return 127')) throw new Error('handoff failed to retain canonical pinned summary only')
+      if(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)>1) throw new Error('handoff caused horizontal overflow')
+    } catch(error) { failures.push(`${viewport.name} Lab handoff: ${error instanceof Error?error.message:String(error)}`) }
+
     await page.close()
     await context.close()
   }

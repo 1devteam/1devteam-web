@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { emptyWorkspace, fileDigest, putGraft, readGraft, readWorkspace, workspaceJson, WORKSPACE_KEY } from "@/lib/tgse/dashboard";
 import type { Project } from "@/lib/product/types";
 
 type MaterializedArchive = {
   filename: string;
   markdown: string;
   zip: Uint8Array;
+  tgseEvidence: string;
+  identity: string;
 };
 
 type ArchiveWorkerResponse =
@@ -13,6 +17,7 @@ type ArchiveWorkerResponse =
       filename: string;
       markdown: string;
       zip: ArrayBuffer;
+      tgseEvidence: string;
     }
   | {
       ok: false;
@@ -37,6 +42,10 @@ function triggerDownload(archive: MaterializedArchive) {
 }
 
 export function CopyTrail({ project }: { project: Project }) {
+  const navigate = useNavigate();
+  const identity = project.id + ":" + project.updatedAt + ":" + (project.origin?.sha ?? "unresolved");
+  const currentIdentity = useRef(identity);
+  currentIdentity.current = identity;
   const [open, setOpen] = useState(false);
   const [archive, setArchive] = useState<MaterializedArchive | null>(null);
   const [building, setBuilding] = useState(false);
@@ -57,11 +66,11 @@ export function CopyTrail({ project }: { project: Project }) {
     areaRef.current?.select();
   }, [open, archive?.markdown]);
 
-  async function download() {
-    if (building) return;
+  async function materialize(): Promise<MaterializedArchive | null> {
+    if (building) return null;
     setError(null);
 
-    let next = archive;
+    let next = archive?.identity === identity ? archive : null;
     if (!next) {
       setBuilding(true);
       try {
@@ -82,6 +91,8 @@ export function CopyTrail({ project }: { project: Project }) {
               filename: event.data.filename,
               markdown: event.data.markdown,
               zip: new Uint8Array(event.data.zip),
+              tgseEvidence: event.data.tgseEvidence,
+              identity,
             });
           };
 
@@ -100,22 +111,45 @@ export function CopyTrail({ project }: { project: Project }) {
             files: project.files.map(({ path, content, language }) => ({ path, content, language })),
           });
         });
+        if (currentIdentity.current !== identity) throw new Error("Project revision changed during reconstruction; retry against the current revision.");
         setArchive(next);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not build G.R.A.F.T.+ pack.");
-        return;
+        return null;
       } finally {
         setBuilding(false);
       }
     }
 
-    triggerDownload(next);
-    setOpen(true);
+    return next;
+  }
+
+  async function download() {
+    const next = await materialize();
+    if (next) { triggerDownload(next); setOpen(true); }
+  }
+
+  async function useInTgse() {
+    const next = await materialize();
+    if (!next) return;
+    try {
+      // Only the canonical receipt and graph are passed to the same validator as
+      // TGSE file imports. Never persist or transfer raw ingested source.
+      const digest = await fileDigest(next.tgseEvidence);
+      const summary = readGraft(next.tgseEvidence, digest, new Date().toISOString());
+      if (currentIdentity.current !== next.identity) throw new Error("Project revision changed; retry.");
+      const previous = localStorage.getItem(WORKSPACE_KEY);
+      const workspace = previous ? readWorkspace(previous) : emptyWorkspace();
+      localStorage.setItem(WORKSPACE_KEY, workspaceJson(putGraft(workspace, summary)));
+      navigate("/tgse#tgse-graft");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not retain structural evidence in TGSE.");
+    }
   }
 
   return (
     <>
-      <div className="flex flex-col items-end gap-1">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => void download()}
@@ -124,6 +158,7 @@ export function CopyTrail({ project }: { project: Project }) {
         >
           {building ? "Building pack…" : "Download pack"}
         </button>
+        <button type="button" onClick={() => void useInTgse()} disabled={building} className="min-h-11 rounded-full border border-border px-4 text-sm font-medium disabled:opacity-60">Use in TGSE</button>
         {error ? <span className="max-w-xs text-right text-xs text-bad">{error}</span> : null}
       </div>
       {open && archive ? (

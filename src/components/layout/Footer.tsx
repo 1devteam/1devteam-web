@@ -30,7 +30,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h2 className="mb-3 text-sm font-semibold">Build</h2>
+            <h2 className="mb-3 text-sm font-semibold">Lab &amp; services</h2>
             <ul className="space-y-2">
               {footerLinks.offerings.map((link) => <li key={link.href}><Link to={link.href} className="text-sm text-slate-300 hover:text-white">{link.label}</Link></li>)}
             </ul>

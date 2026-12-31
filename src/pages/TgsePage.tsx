@@ -58,7 +58,7 @@ export function TgsePage() {
       <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand)]">1DevTeam · Trace-Grounded Structural Engineering</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-5xl">TGSE Dashboard</h1>
       <p className="mt-3 max-w-3xl text-[var(--text-muted)]">Manage engineering projects, compare real local run evidence, inspect structural and runtime observations, and prepare reversible changes.</p>
-      <div className="mt-5 flex flex-wrap gap-3"><Button asChild><a href="#dashboard">Open dashboard</a></Button><Button asChild variant="outline"><a href="#workbench">Open workbench</a></Button><Button asChild variant="outline"><a href="#managed">Request managed work</a></Button></div>
+      <div className="mt-5 flex flex-wrap gap-3"><Button asChild><a href="#dashboard">Open dashboard</a></Button><Button asChild variant="outline"><Link to="/lab">Back to Lab</Link></Button><Button asChild variant="outline"><a href="#workbench">Open workbench</a></Button><Button asChild variant="outline"><a href="#managed">Request managed work</a></Button></div>
     </div></section>
     <TgseDashboard charter={charter} activeId={activeProjectId} onOpen={(c,id)=>{setCharter(c);setActiveProjectId(id)}} />
     <section className="section-pad"><div className="container-site">

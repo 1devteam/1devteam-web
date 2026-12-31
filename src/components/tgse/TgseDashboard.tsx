@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { assess, emptyCharter, readPacket, type Charter } from '@/lib/tgse/workbench'
-import { bindRun, emptyWorkspace, fileDigest, MAX_GRAFTS, putProject, putRun, readGraft, readRun, readWorkspace, summarize, workspaceJson, WORKSPACE_KEY, type Run, type Side, type Workspace } from '@/lib/tgse/dashboard'
+import { bindRun, emptyWorkspace, fileDigest, putGraft, putProject, putRun, readGraft, readRun, readWorkspace, summarize, workspaceJson, WORKSPACE_KEY, type Run, type Side, type Workspace } from '@/lib/tgse/dashboard'
 import referenceRaw from '@/lib/tgse/reference-run.json'
 import referencePacket from '@/lib/tgse/reference-packet.json'
 
@@ -134,8 +134,7 @@ export function TgseDashboard({charter,activeId,onOpen}:{charter:Charter,activeI
       const raw=await file.text(),digest=await fileDigest(raw)
       const summary=readGraft(raw,digest,new Date().toISOString())
       if(ref.current.grafts.some(g=>g.digest===digest)){setMessage('That GRAFT evidence is already in your workspace.');return}
-      if(ref.current.grafts.length>=MAX_GRAFTS) throw new Error('GRAFT storage limit reached.')
-      commit({...ref.current,grafts:[summary,...ref.current.grafts]})
+      commit(putGraft(ref.current,summary))
       setMessage('GRAFT evidence summary saved locally.')
     } catch(err){setMessage(err instanceof Error?err.message:'Could not import GRAFT evidence.')}
   }

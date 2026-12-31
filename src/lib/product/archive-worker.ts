@@ -16,6 +16,7 @@ type ArchiveWorkerResponse =
       filename: string;
       markdown: string;
       zip: ArrayBuffer;
+      tgseEvidence: string;
     }
   | {
       ok: false;
@@ -40,6 +41,7 @@ workerScope.onmessage = (event: MessageEvent<ArchiveWorkerRequest>) => {
       filename: archive.filename,
       markdown: archive.markdown,
       zip,
+      tgseEvidence: archive.tgseEvidence,
     };
     workerScope.postMessage(response, [zip]);
   } catch (error) {

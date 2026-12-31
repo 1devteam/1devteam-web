@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { navLinks } from '@/data/site'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,8 @@ const primaryNavLinks = navLinks
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const {pathname}=useLocation()
+  const inLab = pathname === "/tgse" || pathname === "/graft" || pathname.startsWith("/graft/")
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_94%,transparent)] backdrop-blur-md">
@@ -20,7 +22,7 @@ export function Header() {
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {primaryNavLinks.map((link) => (
-            <NavLink key={link.href} to={link.href} end className={({ isActive }) => cn('rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]', isActive && 'bg-[var(--surface)] text-[var(--text)]')}>
+            <NavLink key={link.href} to={link.href} end className={({ isActive }) => cn('rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]', (isActive || (link.href === '/lab' && inLab)) && 'bg-[var(--surface)] text-[var(--text)]')}>
               {link.label}
             </NavLink>
           ))}
@@ -37,7 +39,7 @@ export function Header() {
         <div id="mobile-nav" className="border-t border-[var(--border)] bg-[var(--bg)] lg:hidden">
           <nav className="container-site flex flex-col gap-1 py-4" aria-label="Mobile">
             {primaryNavLinks.map((link) => (
-              <NavLink key={link.href} to={link.href} end onClick={() => setOpen(false)} className={({ isActive }) => cn('rounded-[var(--radius-sm)] px-3 py-3 text-base font-medium text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]', isActive && 'bg-[var(--surface)] text-[var(--text)]')}>
+              <NavLink key={link.href} to={link.href} end onClick={() => setOpen(false)} className={({ isActive }) => cn('rounded-[var(--radius-sm)] px-3 py-3 text-base font-medium text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]', (isActive || (link.href === '/lab' && inLab)) && 'bg-[var(--surface)] text-[var(--text)]')}>
                 {link.label}
               </NavLink>
             ))}

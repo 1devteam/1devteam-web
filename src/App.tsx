@@ -10,6 +10,7 @@ const ContactPage = lazy(() => import('@/pages/ContactPage').then((module) => ({
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })))
 const InsightArticlePage = lazy(() => import('@/pages/InsightArticlePage').then((module) => ({ default: module.InsightArticlePage })))
 const InsightsPage = lazy(() => import('@/pages/InsightsPage').then((module) => ({ default: module.InsightsPage })))
+const LabPage = lazy(() => import('@/pages/LabPage').then((module) => ({ default: module.LabPage })))
 const LibraryPage = lazy(() => import('@/pages/LibraryPage').then((module) => ({ default: module.LibraryPage })))
 const MethodPage = lazy(() => import('@/pages/MethodPage').then((module) => ({ default: module.MethodPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
@@ -41,6 +42,7 @@ export function AppRoutes() {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="work" element={<WorkPage />} />
+          <Route path="lab" element={<LabPage />} />
           <Route path="graft" element={<GraftPage />} />
           <Route path="graft/:projectId" element={<GraftWorkspacePage />} />
           <Route path="wiki" element={<WikiPage />} />
