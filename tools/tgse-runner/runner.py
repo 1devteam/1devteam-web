@@ -74,8 +74,8 @@ def config(path):
     if not isinstance(raw["image"], str) or not IMAGE.fullmatch(raw["image"]):
         raise Hold("Explicit digest-pinned local Python image required")
     socket = Path(raw["docker_socket"])
-    if not socket.is_absolute() or not stat.S_ISSOCK(socket.stat().st_mode):
-        raise Hold("Existing local Unix Docker socket required")
+    if not socket.is_absolute():
+        raise Hold("Absolute local Unix Docker socket path required")
     if type(raw["timeout_seconds"]) != int or not 1 <= raw["timeout_seconds"] <= 60:
         raise Hold("Timeout must be 1–60 seconds per container")
     packet_bytes = packet_path.read_bytes()
@@ -289,6 +289,9 @@ def run(path, approved_binding=None):
     raw, repo, output, packet, witnesses, binding = config(path)
     if approved_binding is not None and binding != approved_binding:
         raise Hold("Approved manifest, packet or witness changed; restart server")
+    socket = Path(raw["docker_socket"])
+    if not socket.exists() or not stat.S_ISSOCK(socket.stat().st_mode):
+        raise Hold("Existing local Unix Docker socket required for execution")
     docker = docker_prefix(raw)
     engine = command(docker + ["version", "--format", "{{.Server.Version}}"])
     image_id = command(docker + ["image", "inspect", "--format", "{{.Id}}", raw["image"]])

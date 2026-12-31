@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 from pathlib import Path
+from typing import Any
 from mcp.server.fastmcp import FastMCP
 import runner
 
@@ -22,13 +23,13 @@ def build_server(manifest):
             raise runner.Hold("Manifest changed; operator must restart local server")
         return manifest
 
-    @server.tool()
-    async def tgse_local_manifest() -> dict:
+    @server.tool(structured_output=True)
+    async def tgse_local_manifest() -> dict[str, Any]:
         """Inspect the approved paired simulation; never executes target code."""
         return await asyncio.to_thread(runner.manifest_info, checked())
 
-    @server.tool()
-    async def tgse_run_pair() -> dict:
+    @server.tool(structured_output=True)
+    async def tgse_run_pair() -> dict[str, Any]:
         """Run the configured paired simulation in fresh local Docker containers."""
         async with lock:
             # Execution is serialized. Approved path is not a client argument.

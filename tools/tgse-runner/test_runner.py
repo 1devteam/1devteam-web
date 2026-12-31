@@ -71,6 +71,49 @@ class TestRunner(unittest.TestCase):
         with self.assertRaises(runner.Hold):
             runner.config(self.manifest)
 
+    def test_shadow_exact_observer(self):
+        # Exercise the real observer separately without pretending a container ran.
+        import shadow_probe as probe
+        import sys
+        actor = {}
+        exec(compile("def f(x):\n    return x+1", "/source/calc.py", "exec"), actor)
+        sys.setprofile(probe.observe)
+        sys.settrace(probe.trace_lines)
+        try:
+            self.assertEqual(actor["f"](4), 5)
+        finally:
+            sys.settrace(None)
+            sys.setprofile(None)
+        self.assertEqual(probe.rows[-1]["operation"], "f")
+        self.assertEqual(probe.rows[-1]["owner"], "calc.py")
+        self.assertTrue(any(x["event"] == "line" for x in probe.lines))
+        self.assertEqual(probe.counts["completed"], probe.counts["starts"])
+        self.assertEqual(len(probe.active), 0)
+
+    def test_stdio_discovery_and_changed_witness_hold_without_docker(self):
+        # Local inspection transport control only, no fake successful execution.
+        from mcp import ClientSession, StdioServerParameters
+        from mcp.client.stdio import stdio_client
+        import sys
+        self.raw["docker_socket"] = str(self.root / "inspection.sock")
+        runner.write_json(self.manifest, self.raw)
+        async def inspect():
+            params = StdioServerParameters(command=sys.executable, args=[
+                str(runner.HERE / "server.py"), "--manifest", str(self.manifest)])
+            async with stdio_client(params) as (read, write):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    tools = await session.list_tools()
+                    self.assertEqual({t.name for t in tools.tools},
+                                     {"tgse_local_manifest", "tgse_run_pair"})
+                    result = await session.call_tool("tgse_local_manifest", {})
+                    self.assertFalse(result.isError)
+                    self.assertEqual(result.structuredContent["project"], "fixture")
+                    (self.root / "positive.py").write_text("raise AssertionError('changed')")
+                    result = await session.call_tool("tgse_run_pair", {})
+                    self.assertTrue(result.isError)
+        asyncio.run(inspect())
+
     @unittest.skipUnless(os.environ.get("TGSE_TEST_IMAGE"), "requires real local Docker image")
     def test_real_paired_execution(self):
         result = runner.run(self.manifest)
