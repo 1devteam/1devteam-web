@@ -180,9 +180,9 @@ try {
           await page.locator('#tgse-graft-import').setInputFiles({name:'graft.json',mimeType:'application/json',buffer:Buffer.from(await graftResponse.text())})
           await page.getByText('GRAFT evidence summary saved locally.',{exact:true}).waitFor()
           await page.reload({waitUntil:'domcontentloaded'})
-          await page.locator('#tgse-projects').getByText('Browser control',{exact:true}).waitFor()
+          await page.locator('#tgse-projects').getByRole('button',{name:'Open Browser control'}).waitFor()
           await page.locator('#tgse-runs').getByText('Pallets ItsDangerous historical comparison',{exact:true}).waitFor()
-          await page.locator('#tgse-graft').getByText('Browser structural control',{exact:true}).waitFor()
+          await page.locator('#tgse-graft').getByRole('button',{name:'Remove Browser structural control'}).waitFor()
           await page.getByRole('button',{name:'Open Browser control'}).click()
           await page.getByText('Ready for engineering review',{exact:true}).waitFor()
           // Explicitly test responsive layout after loading real evidence.
