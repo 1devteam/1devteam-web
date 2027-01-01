@@ -141,6 +141,13 @@ try {
         if (route.path === '/tgse') {
           await page.getByText('4 hosted tools discovered', {exact:true}).waitFor()
           if (!await page.getByRole('heading',{name:'TGSE Dashboard'}).isVisible()) throw new Error('TGSE dashboard not visible')
+          const labNav=page.getByRole('navigation',{name:'Lab workspace'})
+          const show=async (label,id)=>{await labNav.getByRole('link',{name:label,exact:true}).click();await page.locator('#'+id).waitFor({state:'visible'});if(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)>1)throw new Error('Lab view causes horizontal overflow: '+label)}
+          const auditView=async label=>{const a=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();if(a.violations.length)throw new Error(label+' accessibility: '+a.violations.map(v=>v.id+' ('+v.nodes.length+')').join(', '))}
+          await show('Qualification workbench','workbench')
+          if(await page.locator('#dashboard').isVisible()) throw new Error('Dashboard still visible in workbench view')
+          if(await page.locator('#tgse-project').evaluate(e=>getComputedStyle(e).backgroundColor)!=='rgb(11, 20, 40)') throw new Error('Workbench input does not use Lab theme')
+          await auditView('Workbench')
           if (!await page.getByText('Review incomplete', { exact: true }).isVisible()) throw new Error('empty charter unexpectedly ready')
           for (const [id, value] of Object.entries({ project: 'Browser control', baseline: 'base123', candidate: 'cand456', objective: 'restore behavior', constraints: 'no writes', structure: 'source map reference' })) {
             await page.locator(`#tgse-${id}`).fill(value)
@@ -160,15 +167,17 @@ try {
           const packet = JSON.parse(await readFile(await download.path(), 'utf8'))
           if (packet.comparison.improvements !== 2 || packet.evidenceStatus !== 'operator-reported; not independently verified') throw new Error('incorrect downloaded comparison')
           await page.locator('#tgse-candidate').fill('different revision')
-          await page.getByText('4 hosted tools discovered', {exact:true}).waitFor()
-          if (!await page.getByRole('heading',{name:'TGSE Dashboard'}).isVisible()) throw new Error('TGSE dashboard not visible')
           if (!await page.getByText('Review incomplete', { exact: true }).isVisible()) throw new Error('stale comparison retained')
           await page.locator('#tgse-import').setInputFiles({name:'packet.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))})
           await page.getByText('Ready for engineering review', { exact: true }).waitFor()
+          await show('Projects','tgse-projects')
+          if(await page.locator('#workbench').isVisible()) throw new Error('Workbench still visible in Projects view')
+          await auditView('Projects')
           await page.getByRole('button',{name:'Save current project'}).click()
           await page.getByText('Project saved in this browser.',{exact:true}).waitFor()
           const runRaw=await readFile('src/lib/tgse/reference-run.json')
           const packetRaw=await readFile('src/lib/tgse/reference-packet.json')
+          await show('Simulation runs','tgse-runs')
           await page.locator('#tgse-run-import').setInputFiles([
             {name:'run.json',mimeType:'application/json',buffer:runRaw},
             {name:'packet.json',mimeType:'application/json',buffer:packetRaw}
@@ -177,16 +186,25 @@ try {
           await page.locator('#tgse-runs').getByText('Pallets ItsDangerous historical comparison',{exact:true}).waitFor()
           if (!await page.locator('#tgse-runs').getByText('First observed statement difference',{exact:true}).first().isVisible()) throw new Error('Shadow divergence missing from actual run import')
           const graftResponse=await handleTgseMcp(new Request('https://1devteam.com/tgse/mcp',{method:'POST',headers:{'content-type':'application/json','accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'graft_reconstruct_sources',arguments:{project:'Browser structural control',declared_revision:'test revision',files:[{path:'a.py',content:'def calculate():\n    return 42\n'}]}}})}))
+          await auditView('Simulation runs')
+          await show('Structural evidence','tgse-graft')
           await page.locator('#tgse-graft-import').setInputFiles({name:'graft.json',mimeType:'application/json',buffer:Buffer.from(await graftResponse.text())})
           await page.getByText('GRAFT evidence summary saved locally.',{exact:true}).waitFor()
+          await auditView('Structural evidence')
           await page.reload({waitUntil:'domcontentloaded'})
-          await page.locator('#tgse-projects').getByRole('button',{name:'Open Browser control'}).waitFor()
-          await page.locator('#tgse-runs').getByText('Pallets ItsDangerous historical comparison',{exact:true}).waitFor()
           await page.locator('#tgse-graft').getByRole('button',{name:'Remove Browser structural control'}).waitFor()
+          await show('Simulation runs','tgse-runs')
+          await page.locator('#tgse-runs').getByText('Pallets ItsDangerous historical comparison',{exact:true}).waitFor()
+          await show('Projects','tgse-projects')
           await page.getByRole('button',{name:'Open Browser control'}).click()
           await page.getByText('Ready for engineering review',{exact:true}).waitFor()
           // Explicitly test responsive layout after loading real evidence.
           if(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)>1) throw new Error('Dashboard evidence causes horizontal overflow')
+          await show('Managed services','managed')
+          await auditView('Managed services')
+          await show('Engineering method','tgse-method')
+          await auditView('Engineering method')
+          await show('Managed services','managed')
           if (new URL(await page.getByRole('link', {name:'Request a TGSE engagement'}).getAttribute('href')).pathname !== 'hello@1devteam.com') throw new Error('managed intake destination changed')
         }
 
@@ -194,6 +212,66 @@ try {
         failures.push(`${viewport.name} ${route.path}: ${error instanceof Error ? error.message : String(error)}`)
       }
     }
+
+    // Controlled pinned source-provider fixture; actual browser indexing, canonical
+    // GRAFT+ archive worker and cross-tool handoff are exercised, not mocked.
+    try {
+      const repo = 'lab-control/sample'
+      const pinned = 'a'.repeat(40), tree = 'b'.repeat(40)
+      const source='def lab_handoff_unique():\n    return 127\n'
+      await page.route('https://api.github.com/repos/lab-control/sample**',async route=>{
+        const url=new URL(route.request().url())
+        let body
+        if(url.pathname.endsWith('/commits/'+pinned)) body={sha:pinned,commit:{tree:{sha:tree}}}
+        else if(url.pathname.endsWith('/git/trees/'+tree)) body={sha:tree,truncated:false,tree:[{path:'app.py',type:'blob',sha:'c'.repeat(40),size:source.length}]}
+        else if(url.pathname.endsWith('/commits')) body=[]
+        else if(url.pathname.endsWith('/'+repo)) body={name:'sample',full_name:repo,description:'Controlled lab fixture',default_branch:'main',private:false,html_url:'https://github.com/'+repo}
+        else throw new Error('unexpected controlled repository request '+url.pathname)
+        await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)})
+      })
+      await page.route('https://raw.githubusercontent.com/lab-control/sample/**',route=>route.fulfill({status:200,contentType:'text/plain',headers:{'access-control-allow-origin':'*'},body:source}))
+      await page.goto(origin+'/lab',{waitUntil:'domcontentloaded'})
+      await page.getByRole('heading',{name:'The Lab.'}).waitFor()
+      await page.getByText('Illustrative 3D model',{exact:true}).waitFor()
+      const graph=page.getByTestId('reciprocal-graph')
+      const graphNode=graph.locator('[data-mechanism="execution"]')
+      const initialProjection=await graphNode.getAttribute('transform')
+      await page.getByRole('button',{name:'Rotate graph right'}).click()
+      if(await graphNode.getAttribute('transform')===initialProjection)throw new Error('3D rotation did not change projection')
+      await page.getByRole('button',{name:'Reset graph view'}).click()
+      if(await graphNode.getAttribute('transform')!==initialProjection)throw new Error('3D reset did not restore projection')
+      if(viewport.name==='desktop') {
+        const box=await graph.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+20,{steps:5});await page.mouse.up();if(await graphNode.getAttribute('transform')===initialProjection)throw new Error('Graph drag did not change projection')
+      }
+      await page.getByRole('button',{name:'Evidence',exact:true}).click()
+      await page.getByText('Verified observations, relationships and provenance.',{exact:false}).waitFor()
+      await page.getByText('Requests for evidence, new observations and withdrawals.',{exact:false}).waitFor()
+      if(viewport.name==='mobile') await page.getByRole('button',{name:'Open menu'}).click()
+      await page.getByRole('navigation',{name:viewport.name==='mobile'?'Mobile':'Primary'}).getByRole('link',{name:'R&D',exact:true}).click()
+      await page.waitForURL('**/research')
+      await page.getByRole('heading',{name:'Machine-native systems. Source-backed progress.'}).waitFor()
+      await page.goto(origin+'/lab',{waitUntil:'domcontentloaded'})
+      await page.getByRole('heading',{name:'The Lab.'}).waitFor()
+      await page.getByRole('link',{name:'Open GRAFT+'}).click()
+      await page.getByLabel('Paste owner/repo').fill('https://github.com/'+repo+'/tree/'+pinned)
+      await page.getByRole('button',{name:'Reconstruct',exact:true}).click()
+      await page.getByRole('button',{name:'Use in TGSE',exact:true}).waitFor({timeout:15000})
+      if(await page.locator('.lab-theme').evaluate(e=>getComputedStyle(e).backgroundColor)!=='rgb(8, 14, 32)') throw new Error('GRAFT workbench lost Lab theme')
+      const graftAudit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();if(graftAudit.violations.length)throw new Error('GRAFT workspace accessibility: '+graftAudit.violations.map(v=>v.id+' ('+v.nodes.length+')').join(', '))
+      await page.getByRole('button',{name:'Use in TGSE',exact:true}).click()
+      await page.waitForURL('**/tgse#tgse-graft',{timeout:15000})
+      const structural=page.locator('#tgse-graft')
+      await structural.getByRole('button',{name:'Remove https://github.com/'+repo}).waitFor()
+      await structural.getByText(pinned,{exact:true}).waitFor()
+      await page.reload({waitUntil:'domcontentloaded'})
+      await structural.getByRole('button',{name:'Remove https://github.com/'+repo}).waitFor()
+      await page.getByRole('navigation',{name:'Lab workspace'}).getByRole('link',{name:'Projects',exact:true}).click()
+      await page.locator('#tgse-projects').getByRole('button',{name:'Open Browser control'}).waitFor()
+      const retained=await page.evaluate(()=>localStorage.getItem('1devteam.tgse.dashboard.v1'))
+      const saved=JSON.parse(retained)
+      if(!saved.grafts.some(g=>g.revision===pinned&&g.nodes>0&&g.scope==='instrument-integrity-only')||retained.includes('return 127')) throw new Error('handoff failed to retain canonical pinned summary only')
+      if(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)>1) throw new Error('handoff caused horizontal overflow')
+    } catch(error) { failures.push(`${viewport.name} Lab handoff: ${error instanceof Error?error.message:String(error)}`) }
 
     await page.close()
     await context.close()

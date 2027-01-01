@@ -28,13 +28,11 @@ export function inboxForInterest(interest: string) {
 }
 
 export const navLinks = [
+  { label: 'Lab', href: '/lab' },
   { label: 'Work', href: '/work' },
-  { label: 'R&D', href: '/research' },
-  { label: 'G.R.A.F.T.+', href: '/graft' },
-  { label: 'Products', href: '/products' },
   { label: 'Services', href: '/services' },
-  { label: 'TGSE', href: '/tgse' },
-  { label: 'Method', href: '/method' },
+  { label: 'R&D', href: '/research' },
+  { label: 'Library', href: '/library' },
   { label: 'About', href: '/about' },
 ] as const
 
@@ -42,11 +40,12 @@ export const footerLinks = {
   company: [
     { label: 'About', href: '/about' },
     { label: 'Work', href: '/work' },
-    { label: 'G.R.A.F.T.+', href: '/graft' },
     { label: 'Research & Development', href: '/research' },
     { label: 'Contact', href: '/contact' },
   ],
   offerings: [
+    { label: 'Lab', href: '/lab' },
+    { label: 'G.R.A.F.T.+', href: '/graft' },
     { label: 'Services', href: '/services' },
     { label: 'TGSE', href: '/tgse' },
     { label: 'Complex Systems', href: '/enterprise' },

@@ -130,7 +130,16 @@ export function readGraft(raw:string,digest:string,importedAt:string):GraftSumma
   const receipt=object(pack['graft-plus-receipt.json'])
   const graph=object(pack['dependency-graph.v1.json'])
   if(receipt.status!=='passed'||receipt.status_scope!=='instrument-integrity-only'||receipt.grants_execution_authority!==false||!Array.isArray(graph.nodes)||!Array.isArray(graph.edges)) throw new Error('Choose a GRAFT+ evidence pack with a passed instrument-integrity receipt and dependency graph.')
-  return {digest:sha(digest),project:typeof data.project==='string'?text(data.project):'Imported GRAFT+ pack',revision:typeof data.declared_revision==='string'?text(data.declared_revision):'Revision not declared in import',nodes:integer(graph.nodes.length,200000),edges:integer(graph.edges.length,500000),importedAt,scope:'instrument-integrity-only'}
+  // The browser reconstruction receipt identifies the actual pinned repository.
+  // A source-slice MCP submission has an unpinned receipt; its revision is only declared.
+  const pinned = typeof receipt.subject_sha==='string' && /^[a-f0-9]{40}$/.test(receipt.subject_sha)
+  if(pinned && typeof data.declared_revision==='string' && data.declared_revision!==receipt.subject_sha) throw new Error('Declared revision conflicts with the GRAFT+ receipt.')
+  return {digest:sha(digest),project:pinned&&typeof receipt.subject==='string'?text(receipt.subject):typeof data.project==='string'?text(data.project):'Imported GRAFT+ pack',revision:pinned?text(receipt.subject_sha):typeof data.declared_revision==='string'?text(data.declared_revision):'Revision not declared in import',nodes:integer(graph.nodes.length,200000),edges:integer(graph.edges.length,500000),importedAt,scope:'instrument-integrity-only'}
+}
+export function putGraft(w:Workspace,item:GraftSummary):Workspace {
+  if(w.grafts.some(g=>g.digest===item.digest)) return w
+  if(w.grafts.length>=MAX_GRAFTS) throw new Error("GRAFT storage limit reached. Export or remove a saved summary.")
+  return {...w,grafts:[item,...w.grafts]}
 }
 export function putRun(w:Workspace,item:SavedRun):Workspace {
   const previous=w.runs.find(r=>r.report.run===item.report.run)

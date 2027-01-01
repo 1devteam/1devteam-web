@@ -9,6 +9,15 @@
     "sitemap": true
   },
   {
+    "path": "/lab",
+    "title": "Engineering Lab · 1DevTeam",
+    "description": "Use 1DevTeam engineering tools in one workspace: G.R.A.F.T.+ structural reconstruction and TGSE trace-grounded qualification.",
+    "robots": "index, follow",
+    "type": "website",
+    "lastmod": "2026-12-30",
+    "sitemap": true
+  },
+  {
     "path": "/work",
     "title": "Software Development Evidence & Technical Artifacts · 1DevTeam",
     "description": "Software, tooling, architecture artifacts, and development evidence from 1DevTeam, presented according to the state supported by current evidence.",
@@ -356,6 +365,25 @@
     "robots": "index, follow",
     "type": "article",
     "lastmod": "2026-12-06",
+    "sitemap": true
+  },
+  {
+    "path": "/library/graft-plus",
+    "title": "G.R.A.F.T.+ — Reconstruction and evidence guide · latest · 1DevTeam",
+    "description": "G.R.A.F.T.+ reconstructs an existing public repository into evidence-linked facts and one downloadable pack. Feed that pack to an AI. It is not a planner, and it is not merge authority.",
+    "robots": "index, follow",
+    "type": "article",
+    "lastmod": "2026-12-30",
+    "canonical": "/library/graft-plus/v1",
+    "sitemap": false
+  },
+  {
+    "path": "/library/graft-plus/v1",
+    "title": "G.R.A.F.T.+ — Reconstruction and evidence guide · v1 · 1DevTeam",
+    "description": "G.R.A.F.T.+ reconstructs an existing public repository into evidence-linked facts and one downloadable pack. Feed that pack to an AI. It is not a planner, and it is not merge authority.",
+    "robots": "index, follow",
+    "type": "article",
+    "lastmod": "2026-12-30",
     "sitemap": true
   }
 ]

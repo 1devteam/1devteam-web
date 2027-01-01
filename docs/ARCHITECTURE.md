@@ -48,7 +48,7 @@ The library contains public review editions, not internal working records or met
 
 - [site.ts](../src/data/site.ts): company identity, contacts, navigation, portfolio and services.
 - [research.ts](../src/data/research.ts): study framing, hypotheses and dated external engineering claims.
-- [graftGuide.ts](../src/data/graftGuide.ts): receiver guidance; align with the archive and receipt.
+- [GRAFT+ v1 library document](../public/documents/graft-plus/v1.md): receiver guidance; align with archive and receipt.
 - [wiki.ts](../src/data/wiki.ts) and [wikiFeatured.ts](../src/data/wikiFeatured.ts): conceptual references and historical research context.
 - [ContactPage.tsx](../src/pages/ContactPage.tsx): mailto preparation, not server receipt.
 - [index.css](../src/index.css) and [brand schema](brand/SCHEMA.md): applied UI tokens and design rules, respectively.

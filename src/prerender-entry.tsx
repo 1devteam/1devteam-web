@@ -10,6 +10,7 @@ import { HomePage } from '@/pages/HomePage'
 import { InsightArticlePage } from '@/pages/InsightArticlePage'
 import { InsightsPage } from '@/pages/InsightsPage'
 import { MethodPage } from '@/pages/MethodPage'
+import { LabPage } from '@/pages/LabPage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PrivacyPage } from '@/pages/PrivacyPage'
@@ -32,6 +33,7 @@ export function render(pathname: string) {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="work" element={<WorkPage />} />
+          <Route path="lab" element={<LabPage />} />
           <Route path="graft" element={<GraftPage />} />
           <Route path="graft/:projectId" element={<GraftWorkspacePage />} />
           <Route path="wiki" element={<WikiPage />} />

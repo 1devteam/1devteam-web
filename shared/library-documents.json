@@ -5,7 +5,7 @@
     "editionDate": "2026-12-06",
     "sourceVersion": "TGSE v0.1",
     "title": "Trace-Grounded Structural Engineering (TGSE)",
-    "status": "Working methodology · partial demonstration",
+    "status": "Working methodology \u00b7 partial demonstration",
     "summary": "Map actual systems, establish ownership and contracts, challenge candidate structures and qualify coherent sections before implementation.",
     "sections": [
       {
@@ -46,8 +46,8 @@
     "edition": "v1",
     "editionDate": "2026-12-06",
     "sourceVersion": "TGSE+ v0.1",
-    "title": "TGSE+ — Continuous Simulation-to-Build Engineering",
-    "status": "Proposed extension · qualification in progress",
+    "title": "TGSE+ \u2014 Continuous Simulation-to-Build Engineering",
+    "status": "Proposed extension \u00b7 qualification in progress",
     "summary": "A cumulative simulation-to-build-to-runtime reconciliation loop extending TGSE while preserving qualified invariants and existing architectural ownership.",
     "sections": [
       {
@@ -59,7 +59,7 @@
       {
         "heading": "Four distinct states",
         "paragraphs": [
-          "B — immutable reference baseline, including known limitations. R — actual implementation and real dependency configuration. Q — qualified executable simulation, limited to evidenced invariants. C — isolated candidate advancement. Never promote a candidate merely because it scores well in a model.",
+          "B \u2014 immutable reference baseline, including known limitations. R \u2014 actual implementation and real dependency configuration. Q \u2014 qualified executable simulation, limited to evidenced invariants. C \u2014 isolated candidate advancement. Never promote a candidate merely because it scores well in a model.",
           "Discrepancies between model and reality may indicate model errors, implementation errors, ambiguous requirements, environment mismatches or evidence defects. Identify the responsible boundary before reconciling."
         ]
       },
@@ -87,7 +87,7 @@
     "editionDate": "2026-12-06",
     "sourceVersion": "ES-001 v1.0",
     "title": "Live Operational Checklists",
-    "status": "Formalized engineering standard · benefits under evaluation",
+    "status": "Formalized engineering standard \u00b7 benefits under evaluation",
     "summary": "A proposed external procedural memory that preserves engineering standards, detailed work, decisions, dependencies and exact continuation points across contributors.",
     "sections": [
       {
@@ -135,7 +135,7 @@
       {
         "heading": "Quality unit",
         "paragraphs": [
-          "PRIDE = Proper Actions ÷ Total Actions. The working target is 95% or greater proper actions, not a measured performance result or permission to skip mandatory obligations."
+          "PRIDE = Proper Actions \u00f7 Total Actions. The working target is 95% or greater proper actions, not a measured performance result or permission to skip mandatory obligations."
         ]
       },
       {
@@ -159,5 +159,75 @@
       }
     ],
     "artifactId": "1DT-ENG-2026-0004"
+  },
+  {
+    "slug": "graft-plus",
+    "edition": "v1",
+    "editionDate": "2026-12-30",
+    "sourceVersion": "G.R.A.F.T.+ public workbench guide",
+    "title": "G.R.A.F.T.+ \u2014 Reconstruction and evidence guide",
+    "status": "Public browser workbench \u00b7 instrument integrity only",
+    "summary": "G.R.A.F.T.+ reconstructs an existing public repository into evidence-linked facts and one downloadable pack. Feed that pack to an AI. It is not a planner, and it is not merge authority.",
+    "sections": [
+      {
+        "heading": "What it is",
+        "paragraphs": [
+          "G.R.A.F.T.+ \u2014 Graph Reasoning for Architecture, Fidelity & Traceability \u2014 maps a public GitHub repository at one SHA. The reconstruction is inventory, contracts, inner dependencies, unresolved imports, routes, wiring, participating Python functions and methods, direct tests, callable bindings, README claimed intent, and structural surfaces.",
+          "The embedded browser port exports the following fact pack (canonical parity is not claimed): AI receiver guide, compact ASCII topology, JSON evidence graph, factual change set, completeness report, unresolved-reference ledger, and receipt. Source is not in the zip. Overlay stays residual.",
+          "Human-facing name: G.R.A.F.T.+. Repository and package identifier: graft_plus. G.R.A.F.T.1st is a related but distinct line that models intended architecture before substantial implementation. This page is G.R.A.F.T.+ only."
+        ]
+      },
+      {
+        "heading": "What it is not",
+        "paragraphs": [
+          "G.R.A.F.T.+ does not calculate blast radius, select proofs, classify risk, make architectural decisions, recommend changes, write a plan, or authorize a merge. The receiving AI owns those calculations and judgments. implementsPlan is always false. mergeAuthorization remains not-determined.",
+          "It does not replace repository inspection, tests, runtime traces, or human review. A generated inventory is not an overlay. An acknowledged finding is not a repair. Ajenda and Omnipath are derivation records, not this workbench.",
+          "Fact substrate: Supplies evidence-linked facts a planner may consume. Does not plan.",
+          "Pack: One zip: receiver guide, ASCII topology, JSON evidence graph, factual change set, completeness, unresolved ledger, receipt.",
+          "Residual: Unmapped, unmodeled, or overlay state that stays visible.",
+          "Overlay: Policy, saga, ownership, and runtime-authority facts. Unmodeled overlay remains residual."
+        ]
+      },
+      {
+        "heading": "How to use this page",
+        "paragraphs": [
+          "Paste a public GitHub repository. Reconstruct. Download the pack. Give the AI graft-plus-receipt.json and dependency-graph.ascii.v1.txt first, then use the JSON graph for exact evidence anchors. The run lives in this tab until you download it or leave.",
+          "Paste owner/repo. A GitHub URL or git SSH form also works. Public repositories can be reconstructed without a token, subject to GitHub limits. An optional session token supports authorized repository access.",
+          "Reconstruct. The tree is read at one SHA. Every ingested path, contract, and resolved inner dependency is a fact, not a sample.",
+          "Download the pack. The zip holds the receiver guide, ASCII topology, JSON evidence graph, factual change set, completeness report, unresolved ledger, and receipt. It does not include the source tree.",
+          "Read joints first. Provenance, commits, README claimed intent, named misses, skip directories, unresolved packages, inventory, contracts, dependencies, routes, wiring. Questions arrive from those joints.",
+          "Use in TGSE: save a summary of the canonical GRAFT+ graph and receipt into the TGSE browser workspace. The exact pinned revision, graph counts and instrument-integrity boundary remain visible. The source and full reconstruction remain session-only; download the ordinary fact pack for complete evidence."
+        ]
+      },
+      {
+        "heading": "Reading a pack",
+        "paragraphs": [
+          "The receiver protocol is baked into every pack so a downstream AI does not need a second briefing. Read the ASCII topology as consumer \u2192 dependency, honor negatives, leave overlay residual, and do not invent files that were named as omitted.",
+          "Unresolved imports record a specifier the instrument could not resolve in the ingested tree. They do not prove that a file is missing or a runtime dependency is absent.",
+          "The packet repeats the boundary: product G.R.A.F.T.+, role fact-substrate, implementsPlan false, mergeAuthorization not-determined."
+        ]
+      },
+      {
+        "heading": "What is proven here \u2014 and what is not claimed",
+        "paragraphs": [
+          "Public GitHub repositories reconstruct without a token. Every ingested path, contract, and resolved inner dependency is a fact. Files GitHub will not return, or that exceed the text size limit, are named on the map. Skip directories such as node_modules and .git are named, not treated as source.",
+          "This page does not store reconstructions across refresh. It does not plan, merge, or host Ajenda or Omnipath. Overlay is residual until evidenced."
+        ]
+      },
+      {
+        "heading": "Related engineering references",
+        "paragraphs": [
+          "PRIDE Protocol \u2014 Process discipline used alongside reconstruction. (/wiki/pride-protocol)",
+          "Snapshot \u2014 Project-context transfer. Complements, does not replace, the map. (/wiki/snapshot)",
+          "Ajenda Architectural Graph \u2014 Persistent architecture used in Ajenda development and CI. (/wiki/architectural-graph)",
+          "Architectural blast radius \u2014 Affected system surfaces beyond the edited files. (/wiki/architectural-blast-radius)",
+          "Proof selection \u2014 Which tests and checks the affected architecture requires. (/wiki/proof-selection)",
+          "Decision ownership \u2014 Who owns a behavior, not who observes it. (/wiki/decision-ownership)",
+          "Reasoning scope \u2014 What was actually analyzed for a change. (/wiki/reasoning-scope)",
+          "Corrective PR cascade \u2014 Later corrections related to earlier changes. (/wiki/pr-cascade)"
+        ]
+      }
+    ],
+    "artifactId": "1DT-ENG-2026-0005"
   }
 ]

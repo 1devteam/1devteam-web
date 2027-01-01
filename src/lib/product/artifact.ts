@@ -309,7 +309,7 @@ export function buildGraftArchive(input: {
   origin?: ProjectOrigin;
   index?: ProjectIndex;
   files?: Pick<IngestedFile, "path" | "content" | "language">[];
-}): { filename: string; markdown: string; json: string; zip: Uint8Array } {
+}): { filename: string; markdown: string; json: string; zip: Uint8Array; tgseEvidence: string } {
   const pack = reconstructPack({
     files: (input.files ?? []).map((file) => ({ path: file.path, content: file.content })),
     origin: input.origin,
@@ -389,6 +389,7 @@ export function buildGraftArchive(input: {
     filename: `GRAFT-PACK-${slug}.zip`,
     markdown,
     json,
+    tgseEvidence: JSON.stringify({pack: {"graft-plus-receipt.json": pack["graft-plus-receipt.json"], "dependency-graph.v1.json": pack["dependency-graph.v1.json"]}}),
     zip: zipStore(entries),
   };
 }
