@@ -181,6 +181,10 @@ export async function fetchGithubRepo(
     token,
     repo.private,
   );
+  const pinned = /^[a-f0-9]{40}$/i.test(wantRef);
+  if (pinned && (commit.sha !== wantRef.toLowerCase() || !/^[a-f0-9]{40}$/.test(commit.commit?.tree?.sha ?? ""))) {
+    throw new Error("GitHub returned a different revision or omitted its tree identity.");
+  }
   const treeSha = commit.commit?.tree?.sha ?? commit.sha;
 
   type TreeJson = {
@@ -194,6 +198,8 @@ export async function fetchGithubRepo(
     token,
     repo.private,
   );
+
+  if (pinned && tree.sha !== treeSha) throw new Error("GitHub returned a different tree for the pinned revision.");
 
   const prefix = ref.subtree ? `${ref.subtree.replace(/\/$/, "")}/` : "";
   const blobs = tree.tree

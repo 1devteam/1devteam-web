@@ -39,7 +39,7 @@ type Location = { owner: string; operation: string; line: number; event: string;
 type Difference = { index: number; baseline: Location | null; candidate: Location | null }
 export type RunRow = { id: number; witness_sha256: string; baseline?: Side; candidate?: Side; first_observed_line_difference?: Difference | null }
 type Source = { commit: string; tree: string; archive_sha256: string }
-export type Run = { schema: '1devteam.tgse.local-run.v1'; run: string; project: string | null; started_at: string | null; completed_at: string | null; state: 'running' | 'held' | 'completed'; authority: 'none'; image: string; engine: string; shadow_probe_sha256: string; operator_binding_sha256: string; sources?: { baseline: Source; candidate: Source }; results: RunRow[]; hold?: string }
+export type Run = { schema: '1devteam.tgse.local-run.v1'; run: string; project: string | null; started_at: string | null; completed_at: string | null; state: 'running' | 'held' | 'completed'; authority: 'none'; image: string; engine: string; shadow_probe_sha256: string; operator_binding_sha256: string; sources?: { baseline: Source; candidate: Source }; results: RunRow[]; hold?: string; active?: { scenario: number; side: 'baseline' | 'candidate' } }
 export type SavedRun = { report: Run; digest: string; importedAt: string }
 export type SavedProject = { id: string; charter: Charter; updatedAt: string }
 export type GraftSummary = { digest: string; project: string; revision: string; nodes: number; edges: number; importedAt: string; scope: 'instrument-integrity-only' }
@@ -85,7 +85,13 @@ export function readRun(raw: string): Run {
   })
   const sources=v.sources==null ? undefined : {baseline:parseSource(object(v.sources).baseline),candidate:parseSource(object(v.sources).candidate)}
   if(v.state==='completed'&&(!sources||rows.length===0||rows.some(r=>!r.baseline||!r.candidate||r.baseline.outcome==='unrun'||r.candidate.outcome==='unrun'))) throw new Error('Completed run lacks paired evidence.')
-  return {schema:'1devteam.tgse.local-run.v1',run:v.run,project:v.project==null?null:text(v.project),started_at:timestamp(v.started_at),completed_at:timestamp(v.completed_at),state:v.state as Run['state'],authority:'none',image:text(v.image,240),engine:text(v.engine,80),shadow_probe_sha256:sha(v.shadow_probe_sha256),operator_binding_sha256:sha(v.operator_binding_sha256),sources,results:rows,...(v.hold==null?{}:{hold:text(v.hold,1000)})}
+  let active: Run['active']
+  if(v.state==='running'&&v.active!=null) {
+    const value=object(v.active), scenario=integer(value.scenario,1000000)
+    if(scenario<1||!ids.has(scenario)||(value.side!=='baseline'&&value.side!=='candidate')) throw new Error('Invalid active runner side.')
+    active={scenario,side:value.side}
+  }
+  return {schema:'1devteam.tgse.local-run.v1',run:v.run,project:v.project==null?null:text(v.project),started_at:timestamp(v.started_at),completed_at:timestamp(v.completed_at),state:v.state as Run['state'],authority:'none',image:text(v.image,240),engine:text(v.engine,80),shadow_probe_sha256:sha(v.shadow_probe_sha256),operator_binding_sha256:sha(v.operator_binding_sha256),sources,results:rows,...(active?{active}:{}),...(v.hold==null?{}:{hold:text(v.hold,1000)})}
 }
 export function summarize(run:Run) {
   let pairs=0,improvements=0,regressions=0,candidateFailures=0,segments=0,observedSides=0,completeSides=0
@@ -105,12 +111,17 @@ export function summarize(run:Run) {
 export function bindRun(run:Run,charter:Charter) {
   if(run.project!==charter.project||run.sources?.baseline.commit!==charter.baseline||run.sources?.candidate.commit!==charter.candidate) throw new Error('Run and packet project or revision identities do not match.')
   if(run.state==='completed'&&run.results.length!==charter.scenarios.length) throw new Error('Run and packet scenario counts differ.')
+  const observedIds=new Set(run.results.map(row=>row.id))
+  if(charter.scenarios.some(s=>!observedIds.has(s.id)&&(s.baseline!=='unrun'||s.candidate!=='unrun'||s.baselineEvidence||s.candidateEvidence))) throw new Error('Packet claims evidence for an unobserved scenario.')
   for(const row of run.results) {
     const scenario=charter.scenarios.find(s=>s.id===row.id)
     if(!scenario) throw new Error('Run contains a scenario absent from the packet.')
     for(const role of ['baseline','candidate'] as const) {
       const side=row[role]
-      if(!side) continue
+      if(!side) {
+        if(scenario[role]!=='unrun'||scenario[role==='baseline'?'baselineEvidence':'candidateEvidence']) throw new Error('Packet claims evidence for an unobserved side.')
+        continue
+      }
       if(scenario[role]!==side.outcome) throw new Error('Run and packet recorded outcomes differ.')
       const ref=scenario[role==='baseline'?'baselineEvidence':'candidateEvidence']
       const prefix=`local:${run.run}/scenario-${row.id}/${role}/receipt.json#sha256=`

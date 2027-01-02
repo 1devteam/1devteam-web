@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { LocalRunner } from './LocalRunner'
 import { Link } from 'react-router-dom'
 import type { TgseView } from '@/lib/tgse/views'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { assess, emptyCharter, readPacket, type Charter } from '@/lib/tgse/workbench'
+import { assess, emptyCharter, readPacket, sameRunDefinition, type Charter } from '@/lib/tgse/workbench'
 import { bindRun, emptyWorkspace, fileDigest, putGraft, putProject, putRun, readGraft, readRun, readWorkspace, summarize, workspaceJson, WORKSPACE_KEY, type Run, type Side, type Workspace } from '@/lib/tgse/dashboard'
 import referenceRaw from '@/lib/tgse/reference-run.json'
 import referencePacket from '@/lib/tgse/reference-packet.json'
@@ -128,6 +129,29 @@ export function TgseDashboard({charter,activeId,onOpen,onEdit,view}:{charter:Cha
       commit(w);setExpanded(report.run);setMessage(packetRaw?'Run and matching project packet saved locally.':'Run manifest saved locally.')
     } catch(err){setMessage(err instanceof Error?err.message:'Could not import the run.')}
   }
+  async function reconcileLocalRun(raw: string, packetRaw?: string) {
+    const report = readRun(raw)
+    const digest = await fileDigest(raw)
+    const importedAt = new Date().toISOString()
+    let next = putRun(ref.current, {report, digest, importedAt})
+    if (packetRaw && report.sources) {
+      const observed = bindRun(report, readPacket(packetRaw))
+      const matches = next.projects.filter(project => sameRunDefinition(project.charter, observed))
+      if (matches.length === 1) {
+        const project = matches[0]
+        const reconciled = {...observed, residuals: project.charter.residuals}
+        next = putProject(next, {...project, charter: reconciled, updatedAt: importedAt})
+        commit(next)
+        if (activeId === project.id && !dirty) onOpen(reconciled, project.id)
+      } else {
+        commit(next)
+      }
+    } else {
+      commit(next)
+    }
+    setExpanded(report.run)
+    setMessage('Local run evidence saved.')
+  }
   async function importGraft(file:File|undefined) {
     if(!file)return
     try {
@@ -183,6 +207,12 @@ export function TgseDashboard({charter,activeId,onOpen,onEdit,view}:{charter:Cha
     </div>
     <section id="tgse-runs" hidden={view!=="tgse-runs"} className={panel}>
       <h3 className={heading}>Simulation runs</h3><p className={`mt-2 ${subtext}`}>Import actual runner output from your evidence folder. Pair run.json with packet.json to preserve the project and reported results. Files stay here; no code is executed on the website.</p>
+      <LocalRunner projects={workspace.projects} onEvidence={reconcileLocalRun} onSaveApproved={approved => {
+        const id = crypto.randomUUID()
+        commit(putProject(ref.current, {id, charter: approved, updatedAt: new Date().toISOString()}))
+        setMessage('Approved charter saved in this browser.')
+        return id
+      }}/>
       <div className="mt-4 max-w-xl"><Label htmlFor="tgse-run-import">Import run.json + optional packet.json</Label><Input id="tgse-run-import" type="file" accept=".json,application/json" multiple className="mt-2" disabled={!ready} onChange={e=>{void importRun(e.target.files);e.target.value=''}}/></div>
       {!workspace.runs.length?<p className={`mt-5 ${subtext}`}>No imported runs. The reference qualification below is separate from your workspace.</p>:<div className="mt-5 space-y-3">{workspace.runs.map(entry=>{const r=entry.report,m=summarize(r);return <article key={r.run} className="rounded-[var(--radius-sm)] border border-[var(--border)] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-semibold">{r.project||'Unnamed runner project'}</p><p className="text-xs text-[var(--text-muted)]">{r.state} · {m.pairs} paired · {m.improvements} improved · {formatDate(r.completed_at||r.started_at)}</p><p className="mt-1 text-xs text-[var(--text-muted)]">Browser-imported evidence, not independently authenticated</p></div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" type="button" aria-expanded={expanded===r.run} onClick={()=>setExpanded(expanded===r.run?null:r.run)}>{expanded===r.run?'Hide details':'View evidence'}<span className="sr-only"> {r.run}</span></Button><Button size="sm" variant="ghost" type="button" onClick={()=>{if(window.confirm('Remove saved run evidence from this browser?'))try{commit({...ref.current,runs:ref.current.runs.filter(x=>x.report.run!==r.run)});setMessage('Local run removed.')}catch(e){setMessage(String(e))}}}>Remove<span className="sr-only"> {r.run}</span></Button></div></div>{expanded===r.run&&<div className="mt-4"><RunDetail run={r} charter={workspace.projects.find(p=>{try{bindRun(r,p.charter);return true}catch{return false}})?.charter}/><p className="mt-3 break-all text-xs text-[var(--text-muted)]">Imported file SHA-256: {entry.digest}</p></div>}</article>})}</div>}
     </section>
