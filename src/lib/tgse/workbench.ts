@@ -57,3 +57,11 @@ export function readPacket(raw: string): Charter {
   })
   return { ...Object.fromEntries(fields.map(k => [k,c[k]])), scenarios } as Charter
 }
+
+export function sameRunDefinition(left: Charter, right: Charter) {
+  const keys = ['project', 'baseline', 'candidate', 'objective', 'constraints', 'structure'] as const
+  return keys.every(key => left[key] === right[key])
+    && left.scenarios.length === right.scenarios.length
+    && left.scenarios.every(a => right.scenarios.some(b =>
+      a.id === b.id && a.name === b.name && a.kind === b.kind && a.expected === b.expected))
+}

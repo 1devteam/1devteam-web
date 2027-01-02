@@ -93,12 +93,10 @@ codex mcp list
 ```
 
 Then ask Codex to call `tgse_local_manifest` and, after reviewing the scope,
-`tgse_run_pair`. The local server serializes executions. For long paired runs,
-increase the Codex MCP tool timeout or use the CLI directly. The current
-implementation supports at most eight paired scenarios, up to 60 seconds per
-container. No cancellation of an in-flight threaded tool call is promised;
-each container is time-bounded and explicitly cleaned up. Use a single local
-runner per operator unless sufficient resources have been provisioned.
+`tgse_run_pair`. The local execution lock holds one attempt per evidence directory.
+For long paired runs, increase the Codex MCP tool timeout or use the CLI directly.
+The runner supports at most eight paired scenarios and a timeout of up to 60 seconds
+per container. Request cancellation with `tgse_local_cancel` using the run ID.
 
 Import the returned `packet.json` into the TGSE website if appropriate;
 sanitize confidential data first and do not send raw source/secret logs to the
@@ -119,3 +117,48 @@ checks that a dirty working tree does not execute, an unprivileged container
 cannot change source or connect outbound, and a changed witness is rejected.
 This is a first general Python lane; native database/service/browser and
 multi-language runner support remain future increments.
+
+## Use the Lab from the local companion
+
+Build from this repository and launch the companion with the approved manifest.
+Enter the process pairing code from the terminal in **Simulation
+runs**. The code stays in memory and must be entered again after reloading.
+
+```sh
+npm ci
+npm run build
+python3 tools/tgse-runner/companion.py \
+  --dist dist --manifest "$HOME/tgse-projects/manifest.json"
+```
+
+Open the loopback URL printed by the companion. In **Simulation runs**, select
+a matching saved project or choose **Save approved charter**, then choose
+**Run approved pair**. The browser polls
+the run record for observed progress. Each side publishes a receipt when its
+container exits, then the dashboard displays the paired outcome and any observed
+first statement difference. Final evidence is reconciled through the existing
+workspace store. A terminal hold before the source trees were exported retains
+a run record without adding outcomes to the charter.
+
+On reload, pair again and select the same attempt from **Recent local attempts**.
+Use **Reconnect to attempt** to reconcile a running record after interruption.
+A repeated identity retrieves the recorded terminal result instead of starting
+a new attempt. If the prior process stopped abruptly, reconciliation checks for
+its recorded disposable container before marking the attempt held. Start a new
+attempt to execute the pair again. Cancellation is cooperative and may wait for
+a bounded Git or Docker command and container cleanup.
+
+Only the process that holds the local execution lock may run a pair for its
+evidence directory. The stdio API also offers `tgse_local_recent`,
+`tgse_local_evidence` and `tgse_local_cancel`. The existing `tgse_run_pair`
+accepts an optional `tgse-<32 lowercase hex digits>` run ID, also accepted by
+`runner.py run --run-id`. Use a fresh ID for each intentional new execution.
+Use Git normally to prepare candidates in a separate checkout. Restart the
+companion or stdio server with the revised operator-approved manifest before
+running a new candidate. Keep the baseline and witness identities fixed during
+an iteration unless the charter changes.
+
+The local Lab uses a separate browser origin from the hosted Lab. Use the
+workspace backup and restore controls to transfer existing projects if needed.
+The hosted Lab can still import portable run evidence. Direct hosted-to-runner
+pairing is unavailable in this revision.

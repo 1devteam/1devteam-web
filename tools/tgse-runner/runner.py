@@ -1,10 +1,12 @@
 """Local, explicitly configured TGSE paired Python execution. No hosted executor."""
 import argparse
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
+from typing import Callable
 import re
 import selectors
 import stat
@@ -20,6 +22,7 @@ IMAGE = re.compile(r"[a-z0-9][a-z0-9./:_-]*@sha256:[a-f0-9]{64}")
 LIMIT = 1_500_000
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_FILES = 7000
+RUN_ID = re.compile(r"tgse-[a-f0-9]{32}")
 
 class Hold(RuntimeError):
     pass
@@ -42,12 +45,17 @@ def write_json(path, data):
         file.flush()
         os.fsync(file.fileno())
     os.replace(temp, path)
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 def command(args, timeout=20, cwd=None):
     # Do not inherit Docker/Git credential or endpoint overrides.
     env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "LANG": "C.UTF-8",
            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
-           "GIT_TERMINAL_PROMPT": "0", "GIT_NO_REPLACE_OBJECTS": "1"}
+           "GIT_TERMINAL_PROMPT": "0", "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}
     return subprocess.run(args, cwd=cwd, env=env, check=True, capture_output=True,
                           text=True, timeout=timeout).stdout.strip()
 
@@ -85,6 +93,8 @@ def config(path):
     if packet.get("schema") != "1devteam.tgse.workbench.v1":
         raise Hold("Use existing TGSE workbench packet schema")
     c = packet["charter"]
+    if not isinstance(c, dict):
+        raise Hold("Invalid charter")
     if not all(isinstance(c.get(k), str) and c[k].strip() and len(c[k]) <= 2000
                for k in ("project", "baseline", "candidate", "objective", "constraints", "structure")):
         raise Hold("Complete charter before running")
@@ -106,6 +116,19 @@ def config(path):
         raise Hold("Unique IDs and both positive and failure controls required")
     if not isinstance(raw["witnesses"], dict) or set(raw["witnesses"]) != {str(i) for i in ids}:
         raise Hold("Provide one common independent witness script per scenario")
+    residuals = c.get("residuals", "")
+    if not isinstance(residuals, str) or len(residuals) > 2000:
+        raise Hold("Invalid charter residuals")
+    # Only the public workbench schema is carried into browser/MCP evidence.
+    fields = ("project", "baseline", "candidate", "objective", "constraints", "structure")
+    c = {k: c[k] for k in fields}
+    c["residuals"] = residuals
+    c["scenarios"] = [
+        {**{k: s[k] for k in ("id", "kind", "name", "expected")},
+         "baseline": "unrun", "candidate": "unrun", "baselineEvidence": "", "candidateEvidence": ""}
+        for s in scenarios
+    ]
+    packet = {"schema": packet["schema"], "charter": c}
     witnesses = {}
     for k, v in raw["witnesses"].items():
         p = existing_absolute(v)
@@ -134,7 +157,7 @@ def export_commit(repo, revision, target):
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 env={"PATH": os.environ["PATH"], "HOME": os.environ["HOME"],
                                      "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
-                                     "GIT_NO_REPLACE_OBJECTS": "1"})
+                                     "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"})
         try:
             # local git archive only; cap disk writes and time.
             start = time.monotonic()
@@ -176,10 +199,35 @@ def export_commit(repo, revision, target):
 def docker_prefix(raw):
     return ["docker", "--host", "unix://" + str(Path(raw["docker_socket"]).resolve())]
 
-def run_container(raw, source, witness, probe, side_dir):
+def valid_shadow(trace: object) -> bool:
+    """Validate the observer structure before accepting paired receipts."""
+    if not isinstance(trace, dict) or trace.get("schema") != "1devteam.shadow.python-segments.v1":
+        return False
+    counts, segments, lines = (trace.get(key) for key in ("counts", "segments", "lines"))
+    if (not isinstance(counts, dict) or not isinstance(segments, list) or not isinstance(lines, list)
+            or not 1 <= len(segments) <= 1600 or len(lines) > 4000
+            or any(type(counts.get(key)) is not int or counts[key] != 0
+                   for key in ("dropped", "unmatched", "remaining_active", "line_dropped"))
+            or any(type(counts.get(key)) is not int or counts[key] != len(segments)
+                   for key in ("starts", "completed"))):
+        return False
+
+    def location(row: object) -> bool:
+        return (isinstance(row, dict)
+                and all(isinstance(row.get(key), str) and 0 < len(row[key]) <= 400
+                        for key in ("owner", "operation"))
+                and type(row.get("line")) is int and 1 <= row["line"] <= 10_000_000)
+
+    return (all(location(row) and type(row.get("segment")) is int for row in segments)
+            and {row["segment"] for row in segments} == set(range(1, len(segments) + 1))
+            and all(location(row) and row.get("event") in ("line", "exception")
+                    and isinstance(row.get("statement_sha256"), str)
+                    and re.fullmatch(r"[a-f0-9]{64}", row["statement_sha256"]) for row in lines))
+
+
+def run_container(raw, source, witness, probe, side_dir, name: str, cancelled: Callable[[], bool]):
     side_dir.mkdir(mode=0o700)
     docker = docker_prefix(raw)
-    name = "tgse-" + uuid.uuid4().hex
     mounts = []
     for host, dest in ((source, "/source"), (witness, "/witness/check.py"), (probe, "/probe.py")):
         if "," in str(host) or "\n" in str(host):
@@ -216,6 +264,9 @@ def run_container(raw, source, witness, probe, side_dir):
             sel.register(proc.stdout, selectors.EVENT_READ, "stdout")
             sel.register(proc.stderr, selectors.EVENT_READ, "stderr")
             while sel.get_map():
+                if cancelled():
+                    reason = "cancelled"
+                    break
                 if time.monotonic() - started > raw["timeout_seconds"]:
                     reason = "timeout"
                     break
@@ -264,11 +315,10 @@ def run_container(raw, source, witness, probe, side_dir):
         (side_dir / (stream + ".log")).write_bytes(data)
     if trace:
         write_json(side_dir / "shadow.json", trace)
-    complete = bool(trace and isinstance(trace.get("counts"), dict) and
-                    all(trace["counts"].get(x) == 0 for x in ("dropped", "unmatched", "remaining_active", "line_dropped")) and
-                    trace["counts"].get("starts") == trace["counts"].get("completed") == len(trace["segments"]) and
-                    len(trace["segments"]) > 0)
-    # Container/runtime failure or incomplete observation is not a failed semantic assertion.
+    complete = valid_shadow(trace)
+    if not reason and trace and trace.get("missing_dependency") is True and code != 0:
+        reason = "missing_python_dependency"
+    # Container/runtime failures and incomplete traces are holds, not assertions.
     outcome = "unrun" if reason or code in (125, 126, 127, 137) or not complete else ("pass" if code == 0 else "fail")
     result = {"outcome": outcome, "exit_code": code, "hold": reason or (None if outcome != "unrun" else "runtime_or_shadow_incomplete"),
               "elapsed_seconds": round(time.monotonic() - started, 3),
@@ -277,43 +327,138 @@ def run_container(raw, source, witness, probe, side_dir):
     write_json(side_dir / "receipt.json", result)
     return result
 
-def manifest_info(path):
-    raw, _, _, packet, _, _ = config(path)
+def manifest_info(path, approved_binding: str | None = None) -> dict:
+    """Describe the authorized packet and resolve the actual local Git trees."""
+    raw, repo, _, packet, _, binding = config(path)
+    if approved_binding is not None and binding != approved_binding:
+        raise Hold("Approved manifest, packet or witness changed; restart server")
     c = packet["charter"]
+    trees = {}
+    for side in ("baseline", "candidate"):
+        if command(["git", "rev-parse", "--verify", c[side] + "^{commit}"], cwd=repo) != c[side]:
+            raise Hold("Revision not exact local commit")
+        trees[side] = command(["git", "rev-parse", c[side] + "^{tree}"], cwd=repo)
     return {"project": c["project"], "baseline": c["baseline"], "candidate": c["candidate"],
+            "trees": trees, "charter": c,
             "scenarios": [{k: s[k] for k in ("id", "name", "kind", "expected")} for s in c["scenarios"]],
             "image": raw["image"], "timeout_seconds": raw["timeout_seconds"],
             "authority": "operator-configured local execution only"}
 
-def run(path, approved_binding=None):
+
+def run_directory(output: Path, run_id: str) -> Path:
+    """Resolve only exact run IDs inside the operator's evidence directory."""
+    if not RUN_ID.fullmatch(run_id):
+        raise Hold("Invalid run identity")
+    out = output / run_id
+    if out.is_symlink():
+        raise Hold("Run directory must not be a symbolic link")
+    return out
+
+
+def result_for(out: Path, report: dict) -> dict:
+    return {"run": report["run"], "state": report["state"], "directory": str(out),
+            "report": str(out / "run.json"), "packet": str(out / "packet.json"),
+            "results": report["results"],
+            "authority": "none; independent review and promotion remain separate"}
+
+
+def run(path, approved_binding: str | None = None, run_id: str | None = None) -> dict:
+    """Execute once per run ID. A stopped lock owner can never replay that ID."""
     raw, repo, output, packet, witnesses, binding = config(path)
     if approved_binding is not None and binding != approved_binding:
         raise Hold("Approved manifest, packet or witness changed; restart server")
-    socket = Path(raw["docker_socket"])
-    if not socket.exists() or not stat.S_ISSOCK(socket.stat().st_mode):
-        raise Hold("Existing local Unix Docker socket required for execution")
+    out = run_directory(output, run_id or ("tgse-" + uuid.uuid4().hex))
+    # The lock precedes directory creation to avoid interpreting a racing start as a crash.
+    lock = os.open(output / ".execution.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        out.mkdir(mode=0o700, exist_ok=True)
+        if (out / "run.json").exists():
+            report = load_json(out / "run.json", LIMIT)
+            if report["operator_binding_sha256"] != binding:
+                raise Hold("Run belongs to a different approved scope")
+            if report.get("active"):
+                cleanup_interrupted(raw, report)
+                del report["active"]
+                write_json(out / "run.json", report)
+            if report["state"] == "running":
+                finish(out, report, "held", "interrupted")
+            return result_for(out, report)
+        # Block new work until an orphan from the same approved scope is reconciled.
+        for running in output.glob("tgse-*/run.json"):
+            if running.parent == out or not RUN_ID.fullmatch(running.parent.name) or running.parent.is_symlink():
+                continue
+            previous = load_json(running, LIMIT)
+            if previous.get("operator_binding_sha256") != binding or not previous.get("active"):
+                continue
+            raise Hold(f"Recover interrupted attempt {running.parent.name} before starting another")
+        return execute(raw, repo, out, packet, witnesses, binding)
+    except BlockingIOError as exc:
+        raise Hold("Another local execution owns this evidence directory") from exc
+    finally:
+        os.close(lock)
+
+
+def cleanup_interrupted(raw: dict, report: dict) -> None:
+    """Remove only the named disposable container recorded before creation."""
+    active = report.get("active")
+    if not active:
+        return
+    name = container_name(report["run"], active["scenario"], active["side"])
     docker = docker_prefix(raw)
-    engine = command(docker + ["version", "--format", "{{.Server.Version}}"])
-    image_id = command(docker + ["image", "inspect", "--format", "{{.Id}}", raw["image"]])
-    if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id):
-        raise Hold("Pinned image must already be present locally")
-    run_id = "tgse-" + uuid.uuid4().hex
-    out = output / run_id
-    out.mkdir(mode=0o700)
+    existing = command(docker + ["ps", "-aq", "--filter", f"name=^/{name}$"])
+    if existing:
+        command(docker + ["rm", "-f", name], timeout=10)
+
+
+def container_name(run_id: str, scenario: int, side: str) -> str:
+    if not RUN_ID.fullmatch(run_id) or type(scenario) is not int or not 1 <= scenario <= 1000000 or side not in ("baseline", "candidate"):
+        raise Hold("Invalid recorded container scope")
+    return f"{run_id}-{scenario}-{side}"
+
+
+def finish(out: Path, report: dict, state: str, hold: str | None = None) -> None:
+    report["state"] = state
+    report["completed_at"] = datetime.now(timezone.utc).isoformat()
+    if hold:
+        report["hold"] = hold
+    write_json(out / "run.json", report)
+
+
+def execute(raw: dict, repo: Path, out: Path, packet: dict, witnesses: dict, binding: str) -> dict:
     probe_bytes = (HERE / "shadow_probe.py").read_bytes()
+    run_id = out.name
     c = packet["charter"]
     report = {"schema": "1devteam.tgse.local-run.v1", "run": run_id, "project": c["project"],
-              "started_at": datetime.now(timezone.utc).isoformat(), "engine": engine,
-              "image": raw["image"], "image_id": image_id, "operator_binding_sha256": binding, "shadow_probe_sha256": digest(probe_bytes),
+              "started_at": datetime.now(timezone.utc).isoformat(), "engine": "unavailable",
+              "image": raw["image"], "operator_binding_sha256": binding, "shadow_probe_sha256": digest(probe_bytes),
               "scope": "isolated operator-configured Python witnesses, not hostile-code attestation",
               "authority": "none", "state": "running", "results": []}
     write_json(out / "run.json", report)
+
+    def cancelled() -> bool:
+        return (out / "cancel").exists()
+
+    def check_cancelled() -> None:
+        if cancelled():
+            raise Hold("cancelled")
+
     # Invalidate ALL imported results before execution; never claim prior passes.
     for s in c["scenarios"]:
         for side in ("baseline", "candidate"):
             s[side] = "unrun"
             s[side + "Evidence"] = ""
     try:
+        check_cancelled()
+        socket = Path(raw["docker_socket"])
+        if not socket.exists() or not stat.S_ISSOCK(socket.stat().st_mode):
+            raise Hold("Existing local Unix Docker socket required for execution")
+        docker = docker_prefix(raw)
+        report["engine"] = command(docker + ["version", "--format", "{{.Server.Version}}"])
+        image_id = command(docker + ["image", "inspect", "--format", "{{.Id}}", raw["image"]])
+        if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id):
+            raise Hold("Pinned image must already be present locally")
+        report["image_id"] = image_id
         with tempfile.TemporaryDirectory(prefix="tgse-run-") as temp:
             root = Path(temp)
             probe = root / "probe.py"
@@ -321,6 +466,7 @@ def run(path, approved_binding=None):
             probe.chmod(0o644)
             sources = {}
             for side in ("baseline", "candidate"):
+                check_cancelled()
                 sources[side] = export_commit(repo, c[side], root / side)
             report["sources"] = sources
             write_json(out / "run.json", report)
@@ -337,16 +483,23 @@ def run(path, approved_binding=None):
                 sdir.mkdir(mode=0o700)
                 report["results"].append(row)
                 for side in ("baseline", "candidate"):
-                    res = run_container(raw, root / side, pinned[s["id"]], probe, sdir / side)
+                    check_cancelled()
+                    report["active"] = {"scenario": s["id"], "side": side}
+                    write_json(out / "run.json", report)
+                    res = run_container(raw, root / side, pinned[s["id"]], probe, sdir / side,
+                                        container_name(run_id, s["id"], side), cancelled)
+                    del report["active"]
                     receipt = sdir / side / "receipt.json"
                     row[side] = res
                     s[side] = res["outcome"]
                     s[side + "Evidence"] = f"local:{run_id}/scenario-{s['id']}/{side}/receipt.json#sha256={digest(receipt.read_bytes())}"
                     write_json(out / "run.json", report)
+                if not all(row[side]["shadow_complete"] for side in ("baseline", "candidate")):
+                    continue
                 # First differing function call in start order, excluding timing/identity.
                 def seq(side):
                     file = sdir / side / "shadow.json"
-                    if not file.exists():
+                    if not row[side]["shadow_complete"]:
                         return []
                     return [(x["owner"], x["operation"]) for x in sorted(load_json(file, LIMIT)["segments"], key=lambda y: y["segment"])]
                 a, b = seq("baseline"), seq("candidate")
@@ -359,7 +512,7 @@ def run(path, approved_binding=None):
                     row["first_observed_call_difference"] = None
                 def lines(side):
                     file = sdir / side / "shadow.json"
-                    if not file.exists():
+                    if not row[side]["shadow_complete"]:
                         return []
                     return load_json(file, 2 * LIMIT).get("lines", [])
                 a, b = lines("baseline"), lines("candidate")
@@ -372,31 +525,34 @@ def run(path, approved_binding=None):
                         break
                 else:
                     row["first_observed_line_difference"] = None
-    except Exception as e:
-        report["state"] = "held"
-        report["hold"] = type(e).__name__
-        report["hold_detail"] = str(e)[:1000]
-        report["completed_at"] = datetime.now(timezone.utc).isoformat()
-        write_json(out / "run.json", report)
-        raise
-    finally:
-        # Existing workbench independently recomputes comparison. Never retain imported verdict.
-        write_json(out / "packet.json", {"schema": packet["schema"], "charter": c,
-                                         "evidenceStatus": "local execution receipts; not independently verified by hosted service"})
-    report["state"] = "held" if any(row[side]["outcome"] == "unrun" for row in report["results"] for side in ("baseline", "candidate")) else "completed"
-    report["completed_at"] = datetime.now(timezone.utc).isoformat()
-    write_json(out / "run.json", report)
-    return {"run": run_id, "state": report["state"], "directory": str(out), "report": str(out / "run.json"),
-            "packet": str(out / "packet.json"), "results": report["results"],
-            "authority": "none; independent review and promotion remain separate"}
+    except (Exception, KeyboardInterrupt) as exc:
+        report["hold_detail"] = str(exc)[:1000]
+        hold = ("cancelled" if cancelled() else
+                str(exc)[:1000] if isinstance(exc, Hold) else
+                "interrupted" if isinstance(exc, KeyboardInterrupt) else type(exc).__name__)
+    else:
+        hold = ("cancelled" if cancelled() else
+                "paired observation incomplete" if any(
+                    row[side]["outcome"] == "unrun"
+                    for row in report["results"] for side in ("baseline", "candidate")) else None)
+    # Publish the final report after the packet is durable.
+    write_json(out / "packet.json", {"schema": packet["schema"], "charter": c,
+                                     "evidenceStatus": "operator-owned local execution receipts"})
+    finish(out, report, "held" if hold else "completed", hold)
+    return result_for(out, report)
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["inspect", "run"])
     parser.add_argument("--manifest", required=True)
+    parser.add_argument("--run-id")
     args = parser.parse_args()
     try:
-        print(json.dumps(manifest_info(args.manifest) if args.action == "inspect" else run(args.manifest), indent=2))
+        result = manifest_info(args.manifest) if args.action == "inspect" else run(args.manifest, run_id=args.run_id)
+        print(json.dumps(result, indent=2))
+        if result.get("state") == "held":
+            raise SystemExit(2)
     except (Hold, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as e:
         parser.exit(2, f"TGSE held: {type(e).__name__}: {e}\n")
 if __name__ == "__main__":

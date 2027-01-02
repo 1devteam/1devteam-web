@@ -1,17 +1,12 @@
 """MCP stdio bridge; operator authorizes exactly one immutable manifest path."""
 import argparse
 import asyncio
-import threading
-from pathlib import Path
 from typing import Any
 from mcp.server.fastmcp import FastMCP
-import runner
+from scope import ApprovedRunScope
 
 def build_server(manifest):
-    manifest = Path(manifest).resolve(strict=True)
-    # Do not silently accept a changed approved configuration in a live session.
-    approved = runner.config(manifest)[-1]
-    lock = threading.Lock()
+    scope = ApprovedRunScope(manifest)
     server = FastMCP("TGSE local isolated runner", instructions=(
         "Use the hosted TGSE service for charter and static reconstruction. This local "
         "tool executes only an operator-configured manifest, whose witnesses, revisions "
@@ -19,24 +14,30 @@ def build_server(manifest):
         "no automatic promotion, no external network. Do not upload confidential artifacts."
     ))
 
-    def checked():
-        if runner.config(manifest)[-1] != approved:
-            raise runner.Hold("Manifest changed; operator must restart local server")
-        return manifest
-
     @server.tool(structured_output=True)
     async def tgse_local_manifest() -> dict[str, Any]:
         """Inspect the approved paired simulation; never executes target code."""
-        return await asyncio.to_thread(runner.manifest_info, checked())
+        return await asyncio.to_thread(scope.inspect)
 
     @server.tool(structured_output=True)
-    async def tgse_run_pair() -> dict[str, Any]:
-        """Run the configured paired simulation in fresh local Docker containers."""
-        def execute():
-            # Hold the real execution lock even if the awaiting MCP task cancels.
-            with lock:
-                return runner.run(checked(), approved)
-        return await asyncio.to_thread(execute)
+    async def tgse_run_pair(run_id: str | None = None) -> dict[str, Any]:
+        """Execute the approved pair. Reuse a run ID to retrieve the existing attempt."""
+        return await asyncio.to_thread(scope.execute, run_id)
+
+    @server.tool(structured_output=True)
+    async def tgse_local_recent() -> dict[str, Any]:
+        """List recent run IDs in this approved scope."""
+        return {"runs": await asyncio.to_thread(scope.recent)}
+
+    @server.tool(structured_output=True)
+    async def tgse_local_evidence(run_id: str) -> dict[str, Any]:
+        """Return observed progress, Shadow summary and final packet for a known run."""
+        return await asyncio.to_thread(scope.evidence, run_id)
+
+    @server.tool(structured_output=True)
+    async def tgse_local_cancel(run_id: str) -> dict[str, Any]:
+        """Request bounded cancellation of an active approved run."""
+        return await asyncio.to_thread(scope.cancel, run_id)
 
     return server
 

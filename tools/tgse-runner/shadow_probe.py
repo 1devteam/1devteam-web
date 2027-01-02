@@ -76,12 +76,16 @@ def trace_lines(frame, event, _arg):
 def main():
     sys.path[:0] = ["/source/src", "/source"]
     # Retain ordinary witness failure exit codes; the final report is metadata.
+    missing_dependency = False
     try:
         threading.setprofile(observe)
         sys.setprofile(observe)
         threading.settrace(trace_lines)
         sys.settrace(trace_lines)
         runpy.run_path("/witness/check.py", run_name="__main__")
+    except ModuleNotFoundError:
+        missing_dependency = True
+        raise
     finally:
         sys.settrace(None)
         threading.settrace(None)
@@ -90,6 +94,7 @@ def main():
         with lock:
             payload = {"schema": "1devteam.shadow.python-segments.v1",
                        "scope": "selected Python call segments; no business authority",
+                       "missing_dependency": missing_dependency,
                        "counts": {**counts, "remaining_active": len(active)},
                        "segments": rows, "lines": lines}
         # Separate marker from ordinary stderr; observer cannot attest hostile code.

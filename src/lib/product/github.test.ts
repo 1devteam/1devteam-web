@@ -44,6 +44,26 @@ describe("file ranking", () => {
 });
 
 describe("fetchGithubRepo", () => {
+  it("refuses a different commit or tree before reading pinned source", async () => {
+    const pin = "a".repeat(40);
+    const tree = "b".repeat(40);
+    const mismatch = "c".repeat(40);
+    for (const mismatchCommit of [true, false]) {
+      const fetchImpl = async (url: string) => {
+        if (url.endsWith("/repos/acme/demo")) return json({default_branch: "main", private: false});
+        if (url.endsWith("/commits/" + pin)) {
+          return json({sha: mismatchCommit ? mismatch : pin, commit: {tree: {sha: tree}}});
+        }
+        if (!mismatchCommit && url.includes("/git/trees/" + tree)) {
+          return json({sha: mismatch, truncated: false, tree: []});
+        }
+        throw new Error("Unexpected source request");
+      };
+      await assert.rejects(fetchGithubRepo({owner: "acme", repo: "demo", ref: pin}, {fetchImpl}),
+        mismatchCommit ? /different revision/ : /different tree/);
+    }
+  });
+
   it("walks repo metadata, tree, and raw files without persisting a token", async () => {
     const calls: string[] = [];
     const fetchImpl = async (url: string) => {
