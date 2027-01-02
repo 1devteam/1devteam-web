@@ -186,7 +186,7 @@ async def qualify(repo: Path, output: Path, work: Path) -> None:
     for ident, operation in ((2, "parse_wheel_filename"), (3, "parse_sdist_filename")):
         trace_path = output / broken["run"] / f"scenario-{ident}" / "candidate" / "shadow.json"
         trace = runner.load_json(trace_path, runner.LIMIT)
-        assert any(segment["owner"] == "packaging/utils.py" and segment["operation"] == operation
+        assert any(segment["owner"] == OWNER and segment["operation"] == operation
                    for segment in trace["segments"]), operation
     corrected = correct_owner(repo, work / "candidate-index")
     (output / "agent-owner.diff").write_text(git(repo, "diff", BASELINE, corrected) + "\n", encoding="utf-8")
@@ -195,7 +195,7 @@ async def qualify(repo: Path, output: Path, work: Path) -> None:
     assert [row["candidate"]["outcome"] for row in fixed["results"]] == ["pass"] * 4
     for row in fixed["results"][1:3]:
         difference = row["first_observed_line_difference"]
-        assert difference and difference["candidate"]["owner"] == "packaging/utils.py"
+        assert difference and difference["candidate"]["owner"] == OWNER
     upstream = await pair(UPSTREAM, "upstream-comparison")
     assert [row["candidate"]["outcome"] for row in upstream["results"]] == ["pass"] * 4
     print(f"Packaging MCP evidence: {broken['run']} -> {fixed['run']}")
